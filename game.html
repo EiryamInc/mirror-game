@@ -1,0 +1,3805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MIRROR - An AI Game for Humans</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0e1a;
+      --bg-card: #141b2d;
+      --bg-elevated: #1e293b;
+      --border: #2d3a4f;
+      --text: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --cyan: #22d3ee;
+      --cyan-glow: rgba(34, 211, 238, 0.4);
+      --pink: #ec4899;
+      --pink-glow: rgba(236, 72, 153, 0.4);
+      --amber: #fbbf24;
+      --amber-glow: rgba(251, 191, 36, 0.4);
+      --green: #4ade80;
+      --green-glow: rgba(74, 222, 128, 0.4);
+      --purple: #a78bfa;
+      --red: #f87171;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg-dark);
+      background-image: 
+        radial-gradient(ellipse at 20% 20%, rgba(34, 211, 238, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(236, 72, 153, 0.08) 0%, transparent 50%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    
+    /* TOP BAR */
+    .top-bar {
+      background: linear-gradient(180deg, rgba(20, 27, 45, 0.95), rgba(20, 27, 45, 0.8));
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+    
+    .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--cyan), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .player-stats {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+    
+    .stat-label { color: var(--text-muted); }
+    .stat-value { color: var(--text); font-weight: 700; }
+    .stat-value.cyan { color: var(--cyan); }
+    .stat-value.amber { color: var(--amber); }
+    .stat-value.green { color: var(--green); }
+    .stat-value.pink { color: var(--pink); }
+    
+    .level-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: linear-gradient(135deg, rgba(74, 222, 128, 0.15), rgba(34, 211, 238, 0.15));
+      border: 1px solid var(--green);
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green);
+    }
+    
+    .xp-bar {
+      width: 80px;
+      height: 6px;
+      background: var(--bg-elevated);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      border-radius: 3px;
+      transition: width 0.5s ease;
+    }
+    
+    .music-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    
+    .music-toggle:hover {
+      border-color: var(--cyan);
+      color: var(--text);
+    }
+    
+    .music-toggle.playing {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.15);
+      color: var(--cyan);
+    }
+    
+    .music-icon { font-size: 16px; }
+    .music-label { font-weight: 600; }
+    
+    /* HUMAN INTELLECT GOAL TRACKER */
+    .human-intellect-tracker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .hi-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    
+    .hi-bar-container {
+      width: 150px;
+      height: 20px;
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    
+    .hi-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #f59e0b 40%, #22c55e 70%, #22d3ee);
+      border-radius: 10px;
+      transition: width 0.8s ease-out;
+      position: relative;
+    }
+    
+    .hi-bar::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: white;
+      border-radius: 2px;
+      box-shadow: 0 0 10px white, 0 0 20px white;
+    }
+    
+    .hi-markers {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 8px;
+      pointer-events: none;
+      font-size: 12px;
+    }
+    
+    .hi-marker {
+      opacity: 0.7;
+    }
+    
+    .hi-marker.zombie { filter: grayscale(0.5); }
+    .hi-marker.human { }
+    .hi-marker.superhuman { }
+    
+    .hi-score {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 50px;
+    }
+    
+    .hi-score span {
+      color: var(--cyan);
+    }
+    
+    .stat-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      margin: 0 8px;
+    }
+    
+    /* Human Intellect zones */
+    .hi-bar.zombie-zone {
+      background: linear-gradient(90deg, #450a0a, #7f1d1d, #991b1b);
+    }
+    
+    .hi-bar.growth-zone {
+      background: linear-gradient(90deg, #f59e0b, #eab308, #84cc16);
+    }
+    
+    .hi-bar.human-zone {
+      background: linear-gradient(90deg, #22c55e, #10b981, #14b8a6);
+    }
+    
+    .hi-bar.superhuman-zone {
+      background: linear-gradient(90deg, #06b6d4, #0ea5e9, #6366f1, #a855f7);
+    }
+    
+    /* HUMAN INTELLECT RESULT CARD */
+    .hi-result-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+      margin: 24px 0;
+      text-align: center;
+    }
+    
+    .hi-result-card.positive {
+      border-color: var(--green);
+      background: linear-gradient(135deg, rgba(74, 222, 128, 0.1), rgba(34, 211, 238, 0.05));
+    }
+    
+    .hi-result-card.negative {
+      border-color: var(--red);
+      background: linear-gradient(135deg, rgba(248, 113, 113, 0.1), rgba(251, 146, 60, 0.05));
+    }
+    
+    .hi-result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    
+    .hi-result-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    
+    .hi-result-change {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      padding: 4px 16px;
+      border-radius: 20px;
+    }
+    
+    .hi-result-change.positive {
+      color: var(--green);
+      background: rgba(74, 222, 128, 0.15);
+    }
+    
+    .hi-result-change.negative {
+      color: var(--red);
+      background: rgba(248, 113, 113, 0.15);
+    }
+    
+    .hi-result-bar-container {
+      height: 32px;
+      background: var(--bg-elevated);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 12px;
+    }
+    
+    .hi-result-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444 0%, #f59e0b 30%, #22c55e 60%, #06b6d4 85%, #a855f7 100%);
+      border-radius: 16px;
+      transition: width 1s ease-out;
+      position: relative;
+    }
+    
+    .hi-result-bar::after {
+      content: '';
+      position: absolute;
+      right: -2px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 40px;
+      background: white;
+      border-radius: 4px;
+      box-shadow: 0 0 15px white, 0 0 30px rgba(255,255,255,0.5);
+    }
+    
+    .hi-result-zones {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    
+    .hi-result-zones .zone {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.3;
+      flex: 1;
+    }
+    
+    .hi-result-zones .zone.zombie { color: #f87171; }
+    .hi-result-zones .zone.growth { color: #fbbf24; }
+    .hi-result-zones .zone.human { color: #4ade80; }
+    .hi-result-zones .zone.super { color: #a78bfa; }
+    
+    .hi-result-message {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-style: italic;
+      padding: 12px;
+      background: var(--bg-elevated);
+      border-radius: 12px;
+    }
+    
+    /* INTRO / WELCOME SCREEN */
+    .intro-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding-bottom: 60px;
+    }
+    
+    .intro-hero {
+      text-align: center;
+      padding: 40px 0 50px;
+    }
+    
+    .intro-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 64px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--cyan), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+      animation: float 4s ease-in-out infinite;
+    }
+    
+    .intro-tagline {
+      font-size: 20px;
+      color: var(--text-secondary);
+      font-style: italic;
+      margin-bottom: 20px;
+    }
+    
+    .intro-subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    
+    .intro-section {
+      margin-bottom: 36px;
+    }
+    
+    .intro-section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    
+    .intro-section p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+    
+    .intro-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .intro-step {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+    
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--bg-dark);
+      flex-shrink: 0;
+    }
+    
+    .step-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    
+    .step-content strong {
+      font-size: 15px;
+      color: var(--text);
+    }
+    
+    .step-content span {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    
+    .intro-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+    
+    .intro-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    
+    .intro-card-icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+    
+    .intro-card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    
+    .intro-card-content {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    
+    .intro-card-content ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    
+    .intro-card-content li {
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    
+    .intro-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      font-style: italic;
+    }
+    
+    .factors-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    
+    .factor-chip {
+      padding: 8px 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+    
+    .factor-chip:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+    
+    .win-conditions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    
+    .win-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    
+    .win-icon {
+      font-size: 24px;
+    }
+    
+    .win-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    
+    .win-text strong {
+      color: var(--text);
+    }
+    
+    .intro-cta {
+      text-align: center;
+      margin-top: 48px;
+    }
+    
+    .btn-large {
+      padding: 20px 60px;
+      font-size: 18px;
+    }
+    
+    .intro-time {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+    
+    /* HI Goal Preview in Intro */
+    .hi-goal-preview {
+      margin-top: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    
+    .hi-goal-bar {
+      display: flex;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    
+    .hi-zone {
+      flex: 1;
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    
+    .hi-zone.z1 {
+      background: linear-gradient(135deg, #450a0a, #7f1d1d);
+      color: #fca5a5;
+    }
+    
+    .hi-zone.z2 {
+      background: linear-gradient(135deg, #78350f, #a16207);
+      color: #fde047;
+    }
+    
+    .hi-zone.z3 {
+      background: linear-gradient(135deg, #14532d, #166534);
+      color: #86efac;
+    }
+    
+    .hi-zone.z4 {
+      background: linear-gradient(135deg, #1e1b4b, #4c1d95);
+      color: #c4b5fd;
+    }
+    
+    .hi-goal-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-align: center;
+      margin: 0;
+    }
+    
+    @media (max-width: 768px) {
+      .intro-cards {
+        grid-template-columns: 1fr;
+      }
+      .win-conditions {
+        grid-template-columns: 1fr;
+      }
+      .intro-logo {
+        font-size: 48px;
+      }
+    }
+    
+    /* SPLASH SCREEN */
+    .splash-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-dark);
+      overflow: hidden;
+    }
+    
+    .splash-bg-effects {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    
+    .splash-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      animation: orbFloat 8s ease-in-out infinite;
+    }
+    
+    .orb1 {
+      width: 400px;
+      height: 400px;
+      background: rgba(34, 211, 238, 0.3);
+      top: -100px;
+      left: -100px;
+      animation-delay: 0s;
+    }
+    
+    .orb2 {
+      width: 500px;
+      height: 500px;
+      background: rgba(236, 72, 153, 0.25);
+      bottom: -150px;
+      right: -150px;
+      animation-delay: -3s;
+    }
+    
+    .orb3 {
+      width: 300px;
+      height: 300px;
+      background: rgba(167, 139, 250, 0.2);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -5s;
+    }
+    
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(30px, -30px) scale(1.1); }
+      50% { transform: translate(-20px, 20px) scale(0.95); }
+      75% { transform: translate(20px, 30px) scale(1.05); }
+    }
+    
+    .splash-content {
+      text-align: center;
+      z-index: 10;
+      animation: splashFadeIn 1s ease-out;
+    }
+    
+    @keyframes splashFadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .splash-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 120px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--cyan), var(--pink), var(--purple));
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 3s ease-in-out infinite;
+      text-shadow: 0 0 80px rgba(34, 211, 238, 0.5);
+      letter-spacing: -4px;
+    }
+    
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    
+    .splash-tagline {
+      font-size: 24px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      font-style: italic;
+      animation: taglinePulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes taglinePulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+    
+    .splash-pulse {
+      width: 100px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      margin: 40px auto;
+      border-radius: 2px;
+      animation: pulseLine 1.5s ease-in-out infinite;
+    }
+    
+    @keyframes pulseLine {
+      0%, 100% { transform: scaleX(0.5); opacity: 0.5; }
+      50% { transform: scaleX(1); opacity: 1; }
+    }
+    
+    .splash-enter {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 50px;
+      background: transparent;
+      border: 2px solid var(--cyan);
+      border-radius: 50px;
+      color: var(--cyan);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+    }
+    
+    .splash-enter:hover {
+      background: var(--cyan);
+      color: var(--bg-dark);
+      transform: scale(1.05);
+      box-shadow: 0 0 40px var(--cyan-glow), 0 0 80px var(--cyan-glow);
+    }
+    
+    .splash-enter:hover .enter-icon {
+      transform: translateX(5px);
+    }
+    
+    .enter-icon {
+      transition: transform 0.3s ease;
+      font-size: 24px;
+    }
+    
+    .splash-hint {
+      margin-top: 40px;
+      font-size: 14px;
+      color: var(--text-muted);
+      animation: hintBlink 2s ease-in-out infinite;
+    }
+    
+    @keyframes hintBlink {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+    
+    @media (max-width: 768px) {
+      .splash-logo { font-size: 72px; }
+      .splash-tagline { font-size: 18px; }
+    }
+    
+    /* CONTAINER */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+    
+    /* SCREENS */
+    .screen { display: none; animation: fadeIn 0.5s ease; }
+    .screen.active { display: block; }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 20px var(--cyan-glow); }
+      50% { box-shadow: 0 0 40px var(--cyan-glow), 0 0 60px var(--cyan-glow); }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    
+    /* GAME MODE SELECTION */
+    .mode-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .mode-header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, var(--text), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .mode-header p {
+      color: var(--text-secondary);
+      font-size: 16px;
+    }
+    
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    
+    .mode-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .mode-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .mode-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(34, 211, 238, 0.15);
+    }
+    
+    .mode-card:hover::before { opacity: 1; }
+    
+    .mode-card.selected {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.08);
+    }
+    
+    .mode-card.selected::before { opacity: 1; }
+    
+    .mode-card.locked {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .mode-card.locked:hover {
+      transform: none;
+      border-color: var(--border);
+      box-shadow: none;
+    }
+    
+    .mode-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+    
+    .mode-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .mode-tagline {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+    
+    .mode-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    
+    .unlock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      background: rgba(100, 116, 139, 0.3);
+      border-radius: 12px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    
+    .mode-card.locked .mode-name { color: var(--text-muted); }
+    
+    /* MISSION TYPE TABS */
+    .mission-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding: 6px;
+      background: var(--bg-card);
+      border-radius: 12px;
+    }
+    
+    .mission-tab {
+      flex: 1;
+      padding: 12px 16px;
+      background: transparent;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .mission-tab:hover { color: var(--text); }
+    
+    .mission-tab.active {
+      background: var(--bg-elevated);
+      color: var(--cyan);
+    }
+    
+    /* QUICK CHALLENGE */
+    .challenge-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    
+    .challenge-header {
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.15), rgba(34, 211, 238, 0.15));
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .challenge-type {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(236, 72, 153, 0.2);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--pink);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+    
+    .challenge-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    
+    .challenge-meta {
+      display: flex;
+      gap: 16px;
+      margin-top: 12px;
+    }
+    
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    
+    .meta-item .value { color: var(--amber); font-weight: 600; }
+    
+    .challenge-body {
+      padding: 28px;
+    }
+    
+    .scenario-text {
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+    
+    .scenario-text strong { color: var(--text); }
+    
+    .ai-bubble {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.1), rgba(34, 211, 238, 0.05));
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 20px 0;
+      position: relative;
+    }
+    
+    .ai-bubble::before {
+      content: '🤖';
+      position: absolute;
+      top: -12px;
+      left: 20px;
+      background: var(--bg-card);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    
+    .ai-bubble-content {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.7;
+      padding-top: 4px;
+    }
+    
+    .prompt-banner {
+      background: linear-gradient(135deg, var(--amber), #f59e0b);
+      color: var(--bg-dark);
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      margin: 24px 0;
+    }
+    
+    /* OPTIONS - CIRCULAR STYLE */
+    .options-row {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 32px 0;
+    }
+    
+    .option-circle {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: var(--bg-elevated);
+    }
+    
+    .option-circle:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      transform: scale(1.1);
+      box-shadow: 0 0 30px var(--cyan-glow);
+    }
+    
+    .option-circle.selected {
+      border-color: var(--green);
+      background: rgba(74, 222, 128, 0.15);
+      color: var(--green);
+      animation: glow 2s infinite;
+      --cyan-glow: var(--green-glow);
+    }
+    
+    .option-circle.A:hover, .option-circle.A.selected { --option-color: var(--red); border-color: var(--red); color: var(--red); }
+    .option-circle.B:hover, .option-circle.B.selected { --option-color: var(--amber); border-color: var(--amber); color: var(--amber); }
+    .option-circle.C:hover, .option-circle.C.selected { --option-color: var(--purple); border-color: var(--purple); color: var(--purple); }
+    .option-circle.D:hover, .option-circle.D.selected { --option-color: var(--green); border-color: var(--green); color: var(--green); }
+    
+    /* OPTION DETAILS */
+    .option-details {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    
+    .option-detail {
+      background: var(--bg-elevated);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .option-detail:hover { border-color: var(--border); }
+    
+    .option-detail.selected { border-color: var(--green); background: rgba(74, 222, 128, 0.08); }
+    
+    .option-detail-letter {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+    
+    .option-detail.A .option-detail-letter { color: var(--red); }
+    .option-detail.B .option-detail-letter { color: var(--amber); }
+    .option-detail.C .option-detail-letter { color: var(--purple); }
+    .option-detail.D .option-detail-letter { color: var(--green); }
+    
+    .option-detail-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    
+    /* EXPLAIN SECTION */
+    .explain-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 24px;
+      display: none;
+    }
+    
+    .explain-section.active { display: block; }
+    
+    .explain-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      color: var(--purple);
+      margin-bottom: 12px;
+    }
+    
+    .explain-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 16px;
+      background: var(--bg-elevated);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      resize: vertical;
+      line-height: 1.6;
+    }
+    
+    .explain-textarea:focus {
+      outline: none;
+      border-color: var(--purple);
+    }
+    
+    /* BUTTONS */
+    .btn {
+      padding: 16px 40px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), #06b6d4);
+      color: var(--bg-dark);
+      box-shadow: 0 4px 20px var(--cyan-glow);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px var(--cyan-glow);
+    }
+    
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 32px;
+    }
+    
+    /* REAL-WORLD MISSIONS */
+    .rw-missions {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .rw-mission {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .rw-mission:hover {
+      border-color: var(--cyan);
+      transform: translateX(8px);
+    }
+    
+    .rw-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    
+    .rw-icon.nature { background: linear-gradient(135deg, rgba(74, 222, 128, 0.2), rgba(34, 211, 238, 0.2)); }
+    .rw-icon.people { background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(236, 72, 153, 0.2)); }
+    .rw-icon.reflect { background: linear-gradient(135deg, rgba(167, 139, 250, 0.2), rgba(236, 72, 153, 0.2)); }
+    .rw-icon.adventure { background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(248, 113, 113, 0.2)); }
+    
+    .rw-content { flex: 1; }
+    
+    .rw-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    
+    .rw-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+    
+    .rw-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    
+    .rw-duration {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .rw-xp {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--amber);
+    }
+    
+    /* RESULTS */
+    .results-hero {
+      text-align: center;
+      padding: 40px 0;
+      position: relative;
+    }
+    
+    .results-hero::before {
+      content: '✨';
+      position: absolute;
+      top: 20px;
+      left: 20%;
+      font-size: 24px;
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .results-hero::after {
+      content: '⭐';
+      position: absolute;
+      top: 40px;
+      right: 20%;
+      font-size: 20px;
+      animation: float 3s ease-in-out infinite 0.5s;
+    }
+    
+    .result-label {
+      font-size: 14px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    
+    .result-score {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 100px;
+      font-weight: 700;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--green), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 60px var(--green-glow);
+    }
+    
+    .result-subtitle {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+    
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 28px;
+      background: linear-gradient(135deg, rgba(74, 222, 128, 0.15), rgba(34, 211, 238, 0.15));
+      border: 2px solid var(--green);
+      border-radius: 30px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green);
+      margin-top: 24px;
+      animation: pulse 2s infinite;
+    }
+    
+    .xp-earned {
+      margin-top: 16px;
+      font-size: 18px;
+      color: var(--amber);
+      font-weight: 700;
+    }
+    
+    /* FACTORS WHEEL */
+    .factors-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin: 24px 0;
+    }
+    
+    .factors-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      text-align: center;
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+    
+    .factors-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    
+    .factor-tile {
+      background: var(--bg-elevated);
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    
+    .factor-tile:hover { transform: translateY(-4px); }
+    
+    .factor-score {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    
+    .factor-score.high { color: var(--green); }
+    .factor-score.medium { color: var(--amber); }
+    .factor-score.low { color: var(--red); }
+    
+    .factor-name {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    /* INSIGHT CARD */
+    .insight-card {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.1), rgba(236, 72, 153, 0.08));
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      border-radius: 16px;
+      padding: 24px;
+      margin: 24px 0;
+    }
+    
+    .insight-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      color: var(--purple);
+      margin-bottom: 12px;
+    }
+    
+    .insight-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+    
+    @media (max-width: 640px) {
+      .modes-grid { grid-template-columns: 1fr; }
+      .option-details { grid-template-columns: 1fr; }
+      .factors-grid { grid-template-columns: repeat(2, 1fr); }
+      .options-row { gap: 12px; }
+      .option-circle { width: 56px; height: 56px; font-size: 22px; }
+      .profile-options { grid-template-columns: 1fr !important; }
+    }
+    
+    /* PLAYER PROFILE SETUP */
+    .profile-setup {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    
+    .profile-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .profile-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin: 0 auto 20px;
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .profile-header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--text), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .profile-header p {
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+    
+    .profile-question {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    
+    .question-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    
+    .question-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+    
+    .profile-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    
+    .profile-options.multi {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .profile-option {
+      background: var(--bg-elevated);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+    
+    .profile-option:hover {
+      border-color: var(--cyan);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(34, 211, 238, 0.15);
+    }
+    
+    .profile-option.selected {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+      box-shadow: 0 0 20px var(--cyan-glow);
+    }
+    
+    .profile-option.small {
+      padding: 14px 12px;
+    }
+    
+    .profile-option .option-icon {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+    
+    .profile-option.small .option-icon {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+    
+    .profile-option .option-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    
+    .profile-option.small .option-label {
+      font-size: 12px;
+    }
+    
+    .profile-option .option-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    
+    .profile-option.selected .option-label {
+      color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="logo">MIRROR</div>
+    <div class="player-stats">
+      <div class="human-intellect-tracker">
+        <div class="hi-label">Human Intellect Goal</div>
+        <div class="hi-bar-container">
+          <div class="hi-bar" id="hiBar" style="width: 50%"></div>
+          <div class="hi-markers">
+            <span class="hi-marker zombie">🧟</span>
+            <span class="hi-marker human">🧠</span>
+            <span class="hi-marker superhuman">✨</span>
+          </div>
+        </div>
+        <div class="hi-score"><span id="hiScore">50</span>/100</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-label">XP:</span>
+        <span class="stat-value cyan" id="totalScore">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Streak:</span>
+        <span class="stat-value amber" id="streak">0 🔥</span>
+      </div>
+      <div class="level-badge">
+        <span>Level <span id="playerLevel">1</span></span>
+        <div class="xp-bar">
+          <div class="xp-fill" id="xpFill" style="width: 0%"></div>
+        </div>
+      </div>
+      <button class="music-toggle" id="musicToggle" onclick="toggleMusic()">
+        <span class="music-icon">🔇</span>
+        <span class="music-label">Music</span>
+      </button>
+    </div>
+  </div>
+  
+  <div class="container">
+    <!-- SCREEN: SPLASH -->
+    <div class="screen active" id="screenSplash">
+      <div class="splash-container">
+        <div class="splash-bg-effects">
+          <div class="splash-orb orb1"></div>
+          <div class="splash-orb orb2"></div>
+          <div class="splash-orb orb3"></div>
+        </div>
+        <div class="splash-content">
+          <div class="splash-logo">MIRROR</div>
+          <div class="splash-tagline">An AI Game for Humans</div>
+          <div class="splash-pulse"></div>
+          <button class="splash-enter" onclick="enterGame()">
+            <span class="enter-text">ENTER</span>
+            <span class="enter-icon">→</span>
+          </button>
+          <div class="splash-hint">🎵 Sound on for best experience</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- SCREEN: WELCOME / INTRO -->
+    <div class="screen" id="screenIntro">
+      <div class="intro-container">
+        <div class="intro-hero">
+          <div class="intro-logo">MIRROR</div>
+          <div class="intro-tagline">An AI Game for Humans</div>
+          <p class="intro-subtitle">Discover how you collaborate with artificial intelligence — and what makes you irreplaceably human.</p>
+        </div>
+        
+        <div class="intro-section">
+          <div class="intro-section-title">🎯 The Goal</div>
+          <p>In a world of AI copilots, your <strong>human edge</strong> is your superpower. MIRROR measures your <strong>Human Intellect Score</strong> — a measure of how effectively you collaborate with AI while maintaining your uniquely human capabilities.</p>
+          <div class="hi-goal-preview">
+            <div class="hi-goal-bar">
+              <span class="hi-zone z1">🧟 Zombie</span>
+              <span class="hi-zone z2">📈 Growth</span>
+              <span class="hi-zone z3">🧠 Human</span>
+              <span class="hi-zone z4">✨ Superhuman</span>
+            </div>
+            <p class="hi-goal-text">Start at 50. Score well to rise. Score poorly to fall. <strong>Reach 85+ to achieve Superhuman status!</strong></p>
+          </div>
+        </div>
+        
+        <div class="intro-section">
+          <div class="intro-section-title">🎮 How It Works</div>
+          <div class="intro-steps">
+            <div class="intro-step">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <strong>Create Your Profile</strong>
+                <span>Quick questions about how you think and work</span>
+              </div>
+            </div>
+            <div class="intro-step">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <strong>Choose a Challenge</strong>
+                <span>Pick from AI collaboration scenarios</span>
+              </div>
+            </div>
+            <div class="intro-step">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <strong>Make Your Move</strong>
+                <span>Respond to AI situations — there are no "wrong" answers</span>
+              </div>
+            </div>
+            <div class="intro-step">
+              <div class="step-num">4</div>
+              <div class="step-content">
+                <strong>See Your Reflection</strong>
+                <span>Get scored on 10 human factors + personalized insights</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="intro-cards">
+          <div class="intro-card">
+            <div class="intro-card-icon">⭐</div>
+            <div class="intro-card-title">Earning Points</div>
+            <div class="intro-card-content">
+              <ul>
+                <li><strong>+200 XP</strong> — Complete any challenge</li>
+                <li><strong>+50 XP Bonus</strong> — Thoughtful explanations</li>
+                <li><strong>+100 XP Bonus</strong> — Choosing integrative approaches</li>
+                <li><strong>+150-500 XP</strong> — Real-world missions</li>
+              </ul>
+            </div>
+          </div>
+          
+          <div class="intro-card">
+            <div class="intro-card-icon">🔓</div>
+            <div class="intro-card-title">Unlocking Levels</div>
+            <div class="intro-card-content">
+              <ul>
+                <li><strong>Level 1</strong> — 3 game modes unlocked</li>
+                <li><strong>Level 3</strong> — Agentic Partner mode</li>
+                <li><strong>Level 5</strong> — Model Drift mode</li>
+                <li><strong>Level 7</strong> — Human vs. Machine mode</li>
+              </ul>
+              <p class="intro-note">500 XP = 1 Level</p>
+            </div>
+          </div>
+          
+          <div class="intro-card">
+            <div class="intro-card-icon">⏱️</div>
+            <div class="intro-card-title">Time & Streaks</div>
+            <div class="intro-card-content">
+              <ul>
+                <li>No time limits — think deeply</li>
+                <li><strong>Daily streaks</strong> — Play daily for bonus XP</li>
+                <li><strong>Weekly missions</strong> — Real-world challenges</li>
+                <li><strong>Monthly goals</strong> — Track your growth</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <div class="intro-section">
+          <div class="intro-section-title">🏆 The 10 Human Factors</div>
+          <div class="factors-preview">
+            <div class="factor-chip">Reasoning</div>
+            <div class="factor-chip">Intuition</div>
+            <div class="factor-chip">Creativity</div>
+            <div class="factor-chip">Curiosity</div>
+            <div class="factor-chip">Empathy</div>
+            <div class="factor-chip">Observation</div>
+            <div class="factor-chip">Experience</div>
+            <div class="factor-chip">Ego Resilience</div>
+            <div class="factor-chip">Vulnerability</div>
+            <div class="factor-chip">Independence</div>
+          </div>
+          <p class="intro-note">These are the human capabilities that matter most when working with AI. MIRROR helps you understand your strengths and growth areas.</p>
+        </div>
+        
+        <div class="intro-section">
+          <div class="intro-section-title">🏆 Win Conditions</div>
+          <div class="win-conditions">
+            <div class="win-item">
+              <div class="win-icon">🧠</div>
+              <div class="win-text"><strong>Human</strong> — Reach 60+ Human Intellect</div>
+            </div>
+            <div class="win-item">
+              <div class="win-icon">✨</div>
+              <div class="win-text"><strong>Superhuman</strong> — Reach 85+ Human Intellect</div>
+            </div>
+            <div class="win-item">
+              <div class="win-icon">🥇</div>
+              <div class="win-text"><strong>Master</strong> — Maintain 85+ for 5 challenges</div>
+            </div>
+            <div class="win-item">
+              <div class="win-icon">💎</div>
+              <div class="win-text"><strong>Legend</strong> — Achieve 100 Human Intellect</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="intro-cta">
+          <button class="btn btn-primary btn-large" onclick="startGame()">Begin Your Journey →</button>
+          <p class="intro-time">Takes about 3 minutes to set up</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- SCREEN 0: PLAYER PROFILE -->
+    <div class="screen" id="screenProfile">
+      <div class="profile-setup">
+        <div class="profile-header">
+          <div class="profile-icon">👤</div>
+          <h1>Create Your Player Profile</h1>
+          <p>Help us personalize your AI collaboration challenges. No wrong answers — just how you think and work.</p>
+        </div>
+        
+        <!-- QUESTION 1: Life Chapter (Age Proxy) -->
+        <div class="profile-question">
+          <div class="question-number">01</div>
+          <div class="question-text">What chapter of life are you in?</div>
+          <div class="profile-options" data-field="lifestage">
+            <div class="profile-option" data-value="student">
+              <div class="option-icon">🎓</div>
+              <div class="option-label">Student</div>
+              <div class="option-hint">Still in school or university</div>
+            </div>
+            <div class="profile-option" data-value="launching">
+              <div class="option-icon">🚀</div>
+              <div class="option-label">Launching</div>
+              <div class="option-hint">Early career, figuring it out</div>
+            </div>
+            <div class="profile-option" data-value="building">
+              <div class="option-icon">🏗️</div>
+              <div class="option-label">Building</div>
+              <div class="option-hint">Mid-career, growing expertise</div>
+            </div>
+            <div class="profile-option" data-value="leading">
+              <div class="option-icon">👑</div>
+              <div class="option-label">Leading</div>
+              <div class="option-hint">Senior role, guiding others</div>
+            </div>
+            <div class="profile-option" data-value="mastering">
+              <div class="option-icon">🎯</div>
+              <div class="option-label">Mastering</div>
+              <div class="option-hint">Peak expertise, legacy mode</div>
+            </div>
+            <div class="profile-option" data-value="exploring">
+              <div class="option-icon">🌅</div>
+              <div class="option-label">Exploring</div>
+              <div class="option-hint">New chapter, reinventing</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- QUESTION 2: First Internet Experience (Age Proxy) -->
+        <div class="profile-question">
+          <div class="question-number">02</div>
+          <div class="question-text">When did the internet enter your life?</div>
+          <div class="profile-options" data-field="techgen">
+            <div class="profile-option" data-value="born-digital">
+              <div class="option-icon">📱</div>
+              <div class="option-label">Born Digital</div>
+              <div class="option-hint">Can't remember life without it</div>
+            </div>
+            <div class="profile-option" data-value="teen-internet">
+              <div class="option-icon">💬</div>
+              <div class="option-label">Teen Years</div>
+              <div class="option-hint">MSN, MySpace, early Facebook era</div>
+            </div>
+            <div class="profile-option" data-value="young-adult">
+              <div class="option-icon">📧</div>
+              <div class="option-label">Young Adult</div>
+              <div class="option-hint">Dial-up, email was revolutionary</div>
+            </div>
+            <div class="profile-option" data-value="career">
+              <div class="option-icon">💼</div>
+              <div class="option-label">During Career</div>
+              <div class="option-hint">Learned it for work</div>
+            </div>
+            <div class="profile-option" data-value="later">
+              <div class="option-icon">📚</div>
+              <div class="option-label">Later in Life</div>
+              <div class="option-hint">Adapted as it became essential</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- QUESTION 3: Work Context -->
+        <div class="profile-question">
+          <div class="question-number">03</div>
+          <div class="question-text">What best describes your work? (Pick all that apply)</div>
+          <div class="profile-options multi" data-field="role">
+            <div class="profile-option small" data-value="builder">
+              <div class="option-icon">🔨</div>
+              <div class="option-label">Builder</div>
+            </div>
+            <div class="profile-option small" data-value="leader">
+              <div class="option-icon">🎯</div>
+              <div class="option-label">Leader</div>
+            </div>
+            <div class="profile-option small" data-value="strategist">
+              <div class="option-icon">♟️</div>
+              <div class="option-label">Strategist</div>
+            </div>
+            <div class="profile-option small" data-value="creator">
+              <div class="option-icon">🎨</div>
+              <div class="option-label">Creator</div>
+            </div>
+            <div class="profile-option small" data-value="analyst">
+              <div class="option-icon">📊</div>
+              <div class="option-label">Analyst</div>
+            </div>
+            <div class="profile-option small" data-value="connector">
+              <div class="option-icon">🤝</div>
+              <div class="option-label">Connector</div>
+            </div>
+            <div class="profile-option small" data-value="operator">
+              <div class="option-icon">⚙️</div>
+              <div class="option-label">Operator</div>
+            </div>
+            <div class="profile-option small" data-value="advisor">
+              <div class="option-icon">💡</div>
+              <div class="option-label">Advisor</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- QUESTION 4: Energy Pattern -->
+        <div class="profile-question">
+          <div class="question-number">04</div>
+          <div class="question-text">When do you do your best thinking? (Pick all that apply)</div>
+          <div class="profile-options multi" data-field="energy">
+            <div class="profile-option small" data-value="early">
+              <div class="option-icon">🌅</div>
+              <div class="option-label">Early Morning</div>
+            </div>
+            <div class="profile-option small" data-value="morning">
+              <div class="option-icon">☀️</div>
+              <div class="option-label">Late Morning</div>
+            </div>
+            <div class="profile-option small" data-value="afternoon">
+              <div class="option-icon">🌤️</div>
+              <div class="option-label">Afternoon</div>
+            </div>
+            <div class="profile-option small" data-value="evening">
+              <div class="option-icon">🌆</div>
+              <div class="option-label">Evening</div>
+            </div>
+            <div class="profile-option small" data-value="night">
+              <div class="option-icon">🌙</div>
+              <div class="option-label">Late Night</div>
+            </div>
+            <div class="profile-option small" data-value="bursts">
+              <div class="option-icon">⚡</div>
+              <div class="option-label">Random Bursts</div>
+            </div>
+            <div class="profile-option small" data-value="pressure">
+              <div class="option-icon">⏰</div>
+              <div class="option-label">Under Pressure</div>
+            </div>
+            <div class="profile-option small" data-value="calm">
+              <div class="option-icon">🧘</div>
+              <div class="option-label">When Calm</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- QUESTION 5: Interests -->
+        <div class="profile-question">
+          <div class="question-number">05</div>
+          <div class="question-text">What energizes you outside work? (Pick all that apply)</div>
+          <div class="profile-options multi" data-field="interests">
+            <div class="profile-option small" data-value="sports">
+              <div class="option-icon">🏃</div>
+              <div class="option-label">Sports & Fitness</div>
+            </div>
+            <div class="profile-option small" data-value="arts">
+              <div class="option-icon">🎭</div>
+              <div class="option-label">Arts & Culture</div>
+            </div>
+            <div class="profile-option small" data-value="nature">
+              <div class="option-icon">🌲</div>
+              <div class="option-label">Nature & Outdoors</div>
+            </div>
+            <div class="profile-option small" data-value="tech">
+              <div class="option-icon">💻</div>
+              <div class="option-label">Tech & Gaming</div>
+            </div>
+            <div class="profile-option small" data-value="social">
+              <div class="option-icon">👥</div>
+              <div class="option-label">Social & Community</div>
+            </div>
+            <div class="profile-option small" data-value="learning">
+              <div class="option-icon">📚</div>
+              <div class="option-label">Learning & Reading</div>
+            </div>
+            <div class="profile-option small" data-value="music">
+              <div class="option-icon">🎵</div>
+              <div class="option-label">Music</div>
+            </div>
+            <div class="profile-option small" data-value="travel">
+              <div class="option-icon">✈️</div>
+              <div class="option-label">Travel & Exploration</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- QUESTION 6: Decision Style -->
+        <div class="profile-question">
+          <div class="question-number">06</div>
+          <div class="question-text">When making big decisions, you tend to... (Pick all that apply)</div>
+          <div class="profile-options multi" data-field="decision">
+            <div class="profile-option small" data-value="gut">
+              <div class="option-icon">💫</div>
+              <div class="option-label">Trust Gut</div>
+            </div>
+            <div class="profile-option small" data-value="data">
+              <div class="option-icon">📊</div>
+              <div class="option-label">Analyze Data</div>
+            </div>
+            <div class="profile-option small" data-value="consult">
+              <div class="option-icon">🗣️</div>
+              <div class="option-label">Ask Others</div>
+            </div>
+            <div class="profile-option small" data-value="wait">
+              <div class="option-icon">⏳</div>
+              <div class="option-label">Sleep On It</div>
+            </div>
+            <div class="profile-option small" data-value="test">
+              <div class="option-icon">🧪</div>
+              <div class="option-label">Test & Learn</div>
+            </div>
+            <div class="profile-option small" data-value="research">
+              <div class="option-icon">🔍</div>
+              <div class="option-label">Deep Research</div>
+            </div>
+            <div class="profile-option small" data-value="fast">
+              <div class="option-icon">⚡</div>
+              <div class="option-label">Decide Fast</div>
+            </div>
+            <div class="profile-option small" data-value="framework">
+              <div class="option-icon">📋</div>
+              <div class="option-label">Use Frameworks</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- QUESTION 7: AI Usage -->
+        <div class="profile-question">
+          <div class="question-number">07</div>
+          <div class="question-text">How do you use AI tools? (Pick all that apply)</div>
+          <div class="profile-options multi" data-field="ai">
+            <div class="profile-option small" data-value="writing">
+              <div class="option-icon">✍️</div>
+              <div class="option-label">Writing</div>
+            </div>
+            <div class="profile-option small" data-value="coding">
+              <div class="option-icon">💻</div>
+              <div class="option-label">Coding</div>
+            </div>
+            <div class="profile-option small" data-value="research">
+              <div class="option-icon">🔬</div>
+              <div class="option-label">Research</div>
+            </div>
+            <div class="profile-option small" data-value="analysis">
+              <div class="option-icon">📈</div>
+              <div class="option-label">Analysis</div>
+            </div>
+            <div class="profile-option small" data-value="brainstorm">
+              <div class="option-icon">💡</div>
+              <div class="option-label">Brainstorming</div>
+            </div>
+            <div class="profile-option small" data-value="learning">
+              <div class="option-icon">📚</div>
+              <div class="option-label">Learning</div>
+            </div>
+            <div class="profile-option small" data-value="images">
+              <div class="option-icon">🎨</div>
+              <div class="option-label">Image Gen</div>
+            </div>
+            <div class="profile-option small" data-value="rarely">
+              <div class="option-icon">👋</div>
+              <div class="option-label">Rarely Use AI</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="btn-row">
+          <button class="btn btn-primary" id="profileBtn" onclick="completeProfile()" disabled>Continue to Games →</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- SCREEN 1: GAME MODE SELECTION -->
+    <div class="screen" id="screenModes">
+      <div class="mode-header">
+        <h1>Choose Your AI Challenge</h1>
+        <p>Each game tests different aspects of human-AI collaboration. How well do you work with LLMs, ML models, and agentic systems?</p>
+      </div>
+      
+      <div class="modes-grid">
+        <div class="mode-card" onclick="selectMode(this, 'first-mover')">
+          <div class="mode-icon">⚡</div>
+          <div class="mode-name">First Mover</div>
+          <div class="mode-tagline">"When AI says wait, but your gut says go."</div>
+          <div class="mode-desc">AI gives you data, but the window is closing. Do you trust the algorithm or your instinct? Tests your ability to override AI recommendations when human judgment matters.</div>
+        </div>
+        
+        <div class="mode-card" onclick="selectMode(this, 'deep-thinker')">
+          <div class="mode-icon">🧠</div>
+          <div class="mode-name">Deep Thinker</div>
+          <div class="mode-tagline">"Find what the LLM missed."</div>
+          <div class="mode-desc">AI analyzed the data and gave its answer. But something's off. Can you spot the blind spots in machine reasoning? Tests critical evaluation of AI outputs.</div>
+        </div>
+        
+        <div class="mode-card" onclick="selectMode(this, 'mirror-match')">
+          <div class="mode-icon">🪞</div>
+          <div class="mode-name">Mirror Match</div>
+          <div class="mode-tagline">"AI reflects your blindspots back."</div>
+          <div class="mode-desc">An LLM challenges your self-perception with uncomfortable questions. Can you stay open when AI holds up the mirror? Tests ego resilience and intellectual humility with AI feedback.</div>
+        </div>
+        
+        <div class="mode-card locked">
+          <div class="mode-icon">🤖</div>
+          <div class="mode-name">Agentic Partner <span class="unlock-badge">🔒 Level 3</span></div>
+          <div class="mode-tagline">"Delegate, verify, or do it yourself?"</div>
+          <div class="mode-desc">An AI agent offers to handle tasks autonomously. How much control do you give? When do you intervene? Tests trust calibration with agentic AI systems.</div>
+        </div>
+        
+        <div class="mode-card locked">
+          <div class="mode-icon">🌊</div>
+          <div class="mode-name">Model Drift <span class="unlock-badge">🔒 Level 5</span></div>
+          <div class="mode-tagline">"The AI changed. Did you notice?"</div>
+          <div class="mode-desc">The ML model was updated mid-task. Its behavior shifted. Can you detect when AI reasoning changes and adapt your collaboration style?</div>
+        </div>
+        
+        <div class="mode-card locked">
+          <div class="mode-icon">⚔️</div>
+          <div class="mode-name">Human vs. Machine <span class="unlock-badge">🔒 Level 7</span></div>
+          <div class="mode-tagline">"Prove you're not replaceable."</div>
+          <div class="mode-desc">AI solved it one way. Now solve it yours. Where does human reasoning outperform LLMs? Tests uniquely human contributions to AI-assisted work.</div>
+        </div>
+      </div>
+      
+      <!-- MISSION TYPE TABS -->
+      <div class="mission-tabs">
+        <button class="mission-tab active" onclick="switchMissionType('quick')">⚡ AI Challenges</button>
+        <button class="mission-tab" onclick="switchMissionType('realworld')">🌍 Human Skills Missions</button>
+      </div>
+      
+      <!-- QUICK CHALLENGES -->
+      <div id="quickChallenges">
+        <div class="btn-row">
+          <button class="btn btn-primary" id="startBtn" onclick="startChallenge()" disabled>Start Challenge</button>
+        </div>
+      </div>
+      
+      <!-- REAL-WORLD MISSIONS -->
+      <div id="realWorldMissions" style="display: none;">
+        <div class="rw-missions">
+          <div class="rw-mission" onclick="startRealWorld('nature')">
+            <div class="rw-icon nature">🌲</div>
+            <div class="rw-content">
+              <div class="rw-name">What AI Can't See</div>
+              <div class="rw-desc">Spend 30 minutes in nature without devices. Notice 10 things no camera or sensor could fully capture. Return and articulate what makes human perception irreplaceable.</div>
+            </div>
+            <div class="rw-meta">
+              <div class="rw-duration">Today</div>
+              <div class="rw-xp">+150 XP</div>
+            </div>
+          </div>
+          
+          <div class="rw-mission" onclick="startRealWorld('people')">
+            <div class="rw-icon people">👥</div>
+            <div class="rw-content">
+              <div class="rw-name">The Empathy Gap</div>
+              <div class="rw-desc">Have a deep conversation with someone. Notice the subtext, body language, and unspoken emotions. Report what an LLM reading the transcript would miss entirely.</div>
+            </div>
+            <div class="rw-meta">
+              <div class="rw-duration">This Week</div>
+              <div class="rw-xp">+300 XP</div>
+            </div>
+          </div>
+          
+          <div class="rw-mission" onclick="startRealWorld('reflect')">
+            <div class="rw-icon reflect">📝</div>
+            <div class="rw-content">
+              <div class="rw-name">AI Audit</div>
+              <div class="rw-desc">Review a decision you made using AI assistance. Where did you add value the AI couldn't? Where did you blindly accept AI output? What would you do differently?</div>
+            </div>
+            <div class="rw-meta">
+              <div class="rw-duration">Today</div>
+              <div class="rw-xp">+200 XP</div>
+            </div>
+          </div>
+          
+          <div class="rw-mission" onclick="startRealWorld('adventure')">
+            <div class="rw-icon adventure">🎲</div>
+            <div class="rw-content">
+              <div class="rw-name">Human Intelligence Gathering</div>
+              <div class="rw-desc">Learn something from a stranger that you couldn't find online or ask an AI. What knowledge exists only in human experience and oral tradition?</div>
+            </div>
+            <div class="rw-meta">
+              <div class="rw-duration">This Week</div>
+              <div class="rw-xp">+400 XP</div>
+            </div>
+          </div>
+          
+          <div class="rw-mission" onclick="startRealWorld('family')">
+            <div class="rw-icon people">👨‍👩‍👧</div>
+            <div class="rw-content">
+              <div class="rw-name">Generational Wisdom</div>
+              <div class="rw-desc">Ask an elder about navigating uncertainty before the internet existed. How did they make decisions without data? What human skills are we losing to AI dependency?</div>
+            </div>
+            <div class="rw-meta">
+              <div class="rw-duration">This Month</div>
+              <div class="rw-xp">+500 XP</div>
+            </div>
+          </div>
+          
+          <div class="rw-mission" onclick="startRealWorld('collaborate')">
+            <div class="rw-icon nature">🤝</div>
+            <div class="rw-content">
+              <div class="rw-name">AI + Human Team Challenge</div>
+              <div class="rw-desc">Tackle a real problem with a colleague using AI as a third teammate. Document: What did the human pair contribute that AI couldn't? Where did AI surprise you?</div>
+            </div>
+            <div class="rw-meta">
+              <div class="rw-duration">This Week</div>
+              <div class="rw-xp">+350 XP</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- SCREEN 2: CHALLENGE -->
+    <div class="screen" id="screenChallenge">
+      <div class="challenge-card">
+        <div class="challenge-header">
+          <div class="challenge-type" id="challengeType">⚡ AI Collaboration Challenge</div>
+          <h2 class="challenge-title" id="challengeTitle">Loading...</h2>
+          <div class="challenge-meta">
+            <div class="meta-item">Stakes: <span class="value" id="metaStakes">High</span></div>
+            <div class="meta-item">AI Confidence: <span class="value" id="metaAI">78%</span></div>
+            <div class="meta-item">Reward: <span class="value">+200 XP</span></div>
+          </div>
+        </div>
+        
+        <div class="challenge-body">
+          <div id="scenarioContent">
+            <!-- Populated dynamically -->
+          </div>
+          
+          <div class="prompt-banner" id="promptBanner">What's your move?</div>
+          
+          <!-- CIRCULAR OPTIONS -->
+          <div class="options-row">
+            <div class="option-circle A" onclick="selectOption('A')">A</div>
+            <div class="option-circle B" onclick="selectOption('B')">B</div>
+            <div class="option-circle C" onclick="selectOption('C')">C</div>
+            <div class="option-circle D" onclick="selectOption('D')">D</div>
+          </div>
+          
+          <!-- OPTION DETAILS -->
+          <div class="option-details" id="optionDetails">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+      
+      <!-- EXPLAIN -->
+      <div class="explain-section" id="explainSection">
+        <div class="explain-title">💭 Why this choice?</div>
+        <textarea class="explain-textarea" id="explainText" placeholder="I chose this because..."></textarea>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="submitChallenge()">Submit</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- SCREEN 3: RESULTS -->
+    <div class="screen" id="screenResults">
+      <div class="results-hero">
+        <div class="result-label">Challenge Score</div>
+        <div class="result-score" id="finalScore">0</div>
+        <div class="result-subtitle">out of 100</div>
+        <div class="result-badge" id="resultBadge">✨ HIGHLY HUMAN</div>
+        <div class="xp-earned" id="xpEarned">+200 XP earned!</div>
+      </div>
+      
+      <!-- HUMAN INTELLECT CHANGE -->
+      <div class="hi-result-card" id="hiResultCard">
+        <div class="hi-result-header">
+          <span class="hi-result-label">Human Intellect</span>
+          <span class="hi-result-change" id="hiResultChange">+5</span>
+        </div>
+        <div class="hi-result-bar-container">
+          <div class="hi-result-bar" id="hiResultBar" style="width: 50%"></div>
+        </div>
+        <div class="hi-result-zones">
+          <span class="zone zombie">🧟 Zombie<br>0-29</span>
+          <span class="zone growth">📈 Growth<br>30-59</span>
+          <span class="zone human">🧠 Human<br>60-84</span>
+          <span class="zone super">✨ Superhuman<br>85-100</span>
+        </div>
+        <div class="hi-result-message" id="hiResultMessage">Keep going! You're building your human edge.</div>
+      </div>
+      
+      <!-- 10 FACTORS -->
+      <div class="factors-card">
+        <div class="factors-title">Your 10 Human-AI Collaboration Factors</div>
+        <div class="factors-grid" id="factorsGrid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+      
+      <!-- INSIGHT -->
+      <div class="insight-card">
+        <h3>💡 AI Collaboration Insight</h3>
+        <p id="insightText">Loading...</p>
+      </div>
+      
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="playAgain()">Play Again</button>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // ============ DYNAMIC MUSIC SYSTEM ============
+    let audioContext = null;
+    let musicPlaying = false;
+    let masterGain = null;
+    let currentPhase = 'splash';
+    let activeNodes = [];
+    let beatInterval = null;
+    let melodyInterval = null;
+    let bassInterval = null;
+    
+    function initAudio() {
+      if (audioContext) return;
+      try {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioContext.createGain();
+        masterGain.gain.value = 0.4;
+        masterGain.connect(audioContext.destination);
+      } catch(e) {
+        console.log('AudioContext not supported:', e);
+        audioContext = null;
+      }
+    }
+    
+    function stopAllMusic() {
+      if (beatInterval) clearInterval(beatInterval);
+      if (melodyInterval) clearInterval(melodyInterval);
+      if (bassInterval) clearInterval(bassInterval);
+      beatInterval = null;
+      melodyInterval = null;
+      bassInterval = null;
+      
+      if (!audioContext) return;
+      
+      activeNodes.forEach(node => {
+        try {
+          if (node.gain && audioContext) node.gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.3);
+          setTimeout(() => { try { if (node.osc) node.osc.stop(); } catch(e) {} }, 400);
+        } catch(e) {}
+      });
+      activeNodes = [];
+    }
+    
+    function createOsc(type, freq, gainVal, filterFreq = 2000) {
+      if (!audioContext) return { osc: null, gain: null, filter: null };
+      
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const filter = audioContext.createBiquadFilter();
+      
+      osc.type = type;
+      osc.frequency.value = freq;
+      filter.type = 'lowpass';
+      filter.frequency.value = filterFreq;
+      gain.gain.value = gainVal;
+      
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(masterGain);
+      osc.start();
+      
+      activeNodes.push({ osc, gain, filter });
+      return { osc, gain, filter };
+    }
+    
+    // ===== SPLASH MUSIC - High energy hype beat =====
+    function playSplashMusic() {
+      if (!musicPlaying || !audioContext) return;
+      stopAllMusic();
+      currentPhase = 'splash';
+      
+      // Heavy bass drum pattern
+      let beatCount = 0;
+      beatInterval = setInterval(() => {
+        if (!musicPlaying || currentPhase !== 'splash') return;
+        
+        // Kick drum
+        const kick = audioContext.createOscillator();
+        const kickGain = audioContext.createGain();
+        kick.type = 'sine';
+        kick.frequency.value = 150;
+        kick.frequency.exponentialRampToValueAtTime(50, audioContext.currentTime + 0.1);
+        kickGain.gain.value = 0.6;
+        kickGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+        kick.connect(kickGain);
+        kickGain.connect(masterGain);
+        kick.start();
+        kick.stop(audioContext.currentTime + 0.2);
+        
+        // Hi-hat on off-beats
+        if (beatCount % 2 === 1) {
+          const hat = audioContext.createOscillator();
+          const hatGain = audioContext.createGain();
+          const hatFilter = audioContext.createBiquadFilter();
+          hat.type = 'square';
+          hat.frequency.value = 8000 + Math.random() * 2000;
+          hatFilter.type = 'highpass';
+          hatFilter.frequency.value = 7000;
+          hatGain.gain.value = 0.08;
+          hatGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+          hat.connect(hatFilter);
+          hatFilter.connect(hatGain);
+          hatGain.connect(masterGain);
+          hat.start();
+          hat.stop(audioContext.currentTime + 0.05);
+        }
+        
+        // Snare on 2 and 4
+        if (beatCount % 4 === 2) {
+          const snare = audioContext.createOscillator();
+          const snareGain = audioContext.createGain();
+          const noise = audioContext.createOscillator();
+          const noiseGain = audioContext.createGain();
+          
+          snare.type = 'triangle';
+          snare.frequency.value = 200;
+          snareGain.gain.value = 0.3;
+          snareGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+          
+          noise.type = 'sawtooth';
+          noise.frequency.value = 3000;
+          noiseGain.gain.value = 0.15;
+          noiseGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.08);
+          
+          snare.connect(snareGain);
+          snareGain.connect(masterGain);
+          noise.connect(noiseGain);
+          noiseGain.connect(masterGain);
+          
+          snare.start();
+          noise.start();
+          snare.stop(audioContext.currentTime + 0.15);
+          noise.stop(audioContext.currentTime + 0.1);
+        }
+        
+        beatCount++;
+      }, 125); // Fast tempo ~120 BPM
+      
+      // Hype synth bass line
+      const bassNotes = [55, 55, 73.42, 55, 82.41, 55, 73.42, 82.41];
+      let bassIndex = 0;
+      bassInterval = setInterval(() => {
+        if (!musicPlaying || currentPhase !== 'splash') return;
+        
+        const bass = audioContext.createOscillator();
+        const bassGain = audioContext.createGain();
+        const bassFilter = audioContext.createBiquadFilter();
+        
+        bass.type = 'sawtooth';
+        bass.frequency.value = bassNotes[bassIndex % bassNotes.length];
+        bassFilter.type = 'lowpass';
+        bassFilter.frequency.value = 400;
+        bassGain.gain.value = 0.25;
+        bassGain.gain.linearRampToValueAtTime(0.15, audioContext.currentTime + 0.1);
+        bassGain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.2);
+        
+        bass.connect(bassFilter);
+        bassFilter.connect(bassGain);
+        bassGain.connect(masterGain);
+        bass.start();
+        bass.stop(audioContext.currentTime + 0.25);
+        
+        bassIndex++;
+      }, 250);
+      
+      // Hype melody stabs
+      const hypeMelody = [440, 523.25, 659.25, 783.99, 880, 783.99, 659.25, 523.25];
+      let melodyIndex = 0;
+      melodyInterval = setInterval(() => {
+        if (!musicPlaying || currentPhase !== 'splash') return;
+        
+        const synth = audioContext.createOscillator();
+        const synthGain = audioContext.createGain();
+        
+        synth.type = 'square';
+        synth.frequency.value = hypeMelody[melodyIndex % hypeMelody.length];
+        synthGain.gain.value = 0.08;
+        synthGain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.15);
+        
+        synth.connect(synthGain);
+        synthGain.connect(masterGain);
+        synth.start();
+        synth.stop(audioContext.currentTime + 0.15);
+        
+        melodyIndex++;
+      }, 500);
+    }
+    
+    // ===== GAMEPLAY MUSIC - Chill but engaging =====
+    function playGameMusic() {
+      if (!musicPlaying || !audioContext) return;
+      stopAllMusic();
+      currentPhase = 'game';
+      
+      // Soft ambient pad
+      const pad1 = createOsc('sine', 130.81, 0.06, 600); // C3
+      const pad2 = createOsc('sine', 164.81, 0.05, 600); // E3
+      const pad3 = createOsc('sine', 196.00, 0.05, 600); // G3
+      
+      // Gentle beat
+      beatInterval = setInterval(() => {
+        if (!musicPlaying || currentPhase !== 'game') return;
+        
+        const kick = audioContext.createOscillator();
+        const kickGain = audioContext.createGain();
+        kick.type = 'sine';
+        kick.frequency.value = 80;
+        kick.frequency.exponentialRampToValueAtTime(40, audioContext.currentTime + 0.15);
+        kickGain.gain.value = 0.2;
+        kickGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+        kick.connect(kickGain);
+        kickGain.connect(masterGain);
+        kick.start();
+        kick.stop(audioContext.currentTime + 0.3);
+      }, 600);
+      
+      // Floating melody notes
+      const gameScale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+      melodyInterval = setInterval(() => {
+        if (!musicPlaying || currentPhase !== 'game') return;
+        
+        const note = audioContext.createOscillator();
+        const noteGain = audioContext.createGain();
+        note.type = 'sine';
+        note.frequency.value = gameScale[Math.floor(Math.random() * gameScale.length)];
+        noteGain.gain.value = 0;
+        noteGain.gain.linearRampToValueAtTime(0.06, audioContext.currentTime + 0.3);
+        noteGain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 2);
+        note.connect(noteGain);
+        noteGain.connect(masterGain);
+        note.start();
+        note.stop(audioContext.currentTime + 2.1);
+      }, 2500 + Math.random() * 1500);
+    }
+    
+    // ===== VICTORY MUSIC - Triumphant whoosh =====
+    function playVictoryMusic() {
+      if (!audioContext) return;
+      stopAllMusic();
+      currentPhase = 'victory';
+      
+      // Rising whoosh
+      const whoosh = audioContext.createOscillator();
+      const whooshGain = audioContext.createGain();
+      const whooshFilter = audioContext.createBiquadFilter();
+      
+      whoosh.type = 'sawtooth';
+      whoosh.frequency.value = 200;
+      whoosh.frequency.exponentialRampToValueAtTime(2000, audioContext.currentTime + 0.8);
+      whooshFilter.type = 'lowpass';
+      whooshFilter.frequency.value = 500;
+      whooshFilter.frequency.exponentialRampToValueAtTime(4000, audioContext.currentTime + 0.8);
+      whooshGain.gain.value = 0.15;
+      whooshGain.gain.linearRampToValueAtTime(0.25, audioContext.currentTime + 0.4);
+      whooshGain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 1.2);
+      
+      whoosh.connect(whooshFilter);
+      whooshFilter.connect(whooshGain);
+      whooshGain.connect(masterGain);
+      whoosh.start();
+      whoosh.stop(audioContext.currentTime + 1.3);
+      
+      // Victory chord
+      setTimeout(() => {
+        if (currentPhase !== 'victory') return;
+        const chord = [523.25, 659.25, 783.99, 1046.50]; // C major
+        chord.forEach((freq, i) => {
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.value = 0;
+          gain.gain.linearRampToValueAtTime(0.12, audioContext.currentTime + 0.1);
+          gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 2);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start();
+          osc.stop(audioContext.currentTime + 2.1);
+        });
+      }, 300);
+      
+      // Sparkle arpeggios
+      const sparkle = [1046.50, 1318.51, 1567.98, 2093.00];
+      sparkle.forEach((freq, i) => {
+        setTimeout(() => {
+          if (currentPhase !== 'victory') return;
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.value = 0.08;
+          gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.4);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start();
+          osc.stop(audioContext.currentTime + 0.5);
+        }, 500 + i * 100);
+      });
+    }
+    
+    // ===== ZOMBIE MUSIC - Dark undead theme =====
+    function playZombieMusic() {
+      if (!audioContext) return;
+      stopAllMusic();
+      currentPhase = 'zombie';
+      
+      // Dark droning bass
+      const drone1 = createOsc('sawtooth', 36.71, 0.1, 150); // D1
+      const drone2 = createOsc('sine', 55, 0.08, 200); // A1
+      
+      // Add slow filter modulation
+      let filterMod = 0;
+      beatInterval = setInterval(() => {
+        if (!musicPlaying || currentPhase !== 'zombie') return;
+        filterMod += 0.1;
+        const filterVal = 100 + Math.sin(filterMod) * 50;
+        drone1.filter.frequency.value = filterVal;
+        drone2.filter.frequency.value = filterVal + 50;
+      }, 100);
+      
+      // Creepy heartbeat
+      melodyInterval = setInterval(() => {
+        if (!musicPlaying || currentPhase !== 'zombie') return;
+        
+        // First thump
+        const beat1 = audioContext.createOscillator();
+        const beat1Gain = audioContext.createGain();
+        beat1.type = 'sine';
+        beat1.frequency.value = 40;
+        beat1Gain.gain.value = 0.3;
+        beat1Gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+        beat1.connect(beat1Gain);
+        beat1Gain.connect(masterGain);
+        beat1.start();
+        beat1.stop(audioContext.currentTime + 0.3);
+        
+        // Second thump (quieter)
+        setTimeout(() => {
+          if (currentPhase !== 'zombie') return;
+          const beat2 = audioContext.createOscillator();
+          const beat2Gain = audioContext.createGain();
+          beat2.type = 'sine';
+          beat2.frequency.value = 35;
+          beat2Gain.gain.value = 0.2;
+          beat2Gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.25);
+          beat2.connect(beat2Gain);
+          beat2Gain.connect(masterGain);
+          beat2.start();
+          beat2.stop(audioContext.currentTime + 0.25);
+        }, 200);
+      }, 1200);
+      
+      // Eerie dissonant notes
+      bassInterval = setInterval(() => {
+        if (!musicPlaying || currentPhase !== 'zombie') return;
+        
+        const eerieNotes = [77.78, 82.41, 87.31, 92.50]; // Dissonant intervals
+        const note = audioContext.createOscillator();
+        const noteGain = audioContext.createGain();
+        const noteFilter = audioContext.createBiquadFilter();
+        
+        note.type = 'sawtooth';
+        note.frequency.value = eerieNotes[Math.floor(Math.random() * eerieNotes.length)];
+        noteFilter.type = 'lowpass';
+        noteFilter.frequency.value = 300;
+        noteGain.gain.value = 0;
+        noteGain.gain.linearRampToValueAtTime(0.08, audioContext.currentTime + 0.5);
+        noteGain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 3);
+        
+        note.connect(noteFilter);
+        noteFilter.connect(noteGain);
+        noteGain.connect(masterGain);
+        note.start();
+        note.stop(audioContext.currentTime + 3.1);
+      }, 4000 + Math.random() * 2000);
+      
+      // Occasional creepy whisper sound (white noise burst)
+      setTimeout(() => {
+        if (currentPhase !== 'zombie') return;
+        const noise = audioContext.createOscillator();
+        const noiseGain = audioContext.createGain();
+        const noiseFilter = audioContext.createBiquadFilter();
+        noise.type = 'sawtooth';
+        noise.frequency.value = 100 + Math.random() * 50;
+        noiseFilter.type = 'bandpass';
+        noiseFilter.frequency.value = 800;
+        noiseFilter.Q.value = 10;
+        noiseGain.gain.value = 0;
+        noiseGain.gain.linearRampToValueAtTime(0.05, audioContext.currentTime + 0.5);
+        noiseGain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 2);
+        noise.connect(noiseFilter);
+        noiseFilter.connect(noiseGain);
+        noiseGain.connect(masterGain);
+        noise.start();
+        noise.stop(audioContext.currentTime + 2.1);
+      }, 2000);
+    }
+    
+    // ===== QUIET MODE - For rules/profile =====
+    function playQuietAmbient() {
+      if (!musicPlaying || !audioContext) return;
+      stopAllMusic();
+      currentPhase = 'quiet';
+      
+      // Very subtle pad
+      const pad = createOsc('sine', 110, 0.02, 400);
+      
+      // Occasional soft chime
+      melodyInterval = setInterval(() => {
+        if (!musicPlaying || currentPhase !== 'quiet') return;
+        
+        const chime = audioContext.createOscillator();
+        const chimeGain = audioContext.createGain();
+        chime.type = 'sine';
+        chime.frequency.value = [523.25, 659.25, 783.99][Math.floor(Math.random() * 3)];
+        chimeGain.gain.value = 0;
+        chimeGain.gain.linearRampToValueAtTime(0.03, audioContext.currentTime + 0.2);
+        chimeGain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 2);
+        chime.connect(chimeGain);
+        chimeGain.connect(masterGain);
+        chime.start();
+        chime.stop(audioContext.currentTime + 2.1);
+      }, 5000 + Math.random() * 3000);
+    }
+    
+    function toggleMusic() {
+      const btn = document.getElementById('musicToggle');
+      const icon = btn.querySelector('.music-icon');
+      
+      try {
+        initAudio();
+        if (audioContext && audioContext.state === 'suspended') audioContext.resume();
+      } catch(e) {
+        console.log('Audio init failed:', e);
+        return;
+      }
+      
+      if (musicPlaying) {
+        musicPlaying = false;
+        try { stopAllMusic(); } catch(e) {}
+        btn.classList.remove('playing');
+        icon.textContent = '🔇';
+      } else {
+        musicPlaying = true;
+        btn.classList.add('playing');
+        icon.textContent = '🎵';
+        // Play appropriate music for current screen
+        try {
+          const activeScreen = document.querySelector('.screen.active');
+          if (activeScreen) {
+            if (activeScreen.id === 'screenSplash') playSplashMusic();
+            else if (activeScreen.id === 'screenIntro' || activeScreen.id === 'screenProfile') playQuietAmbient();
+            else if (activeScreen.id === 'screenChallenge') playGameMusic();
+            else if (activeScreen.id === 'screenModes') playGameMusic();
+          }
+        } catch(e) { console.log('Music play error:', e); }
+      }
+    }
+    
+    // Play sound effect
+    function playSFX(type) {
+      try {
+        if (!audioContext) initAudio();
+        if (!audioContext) return; // Audio not supported
+        if (audioContext.state === 'suspended') audioContext.resume();
+        
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        
+        osc.connect(gain);
+        gain.connect(masterGain);
+        
+        if (type === 'select') {
+          osc.type = 'sine';
+          osc.frequency.value = 880;
+          gain.gain.value = 0.1;
+          gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.1);
+          osc.start();
+          osc.stop(audioContext.currentTime + 0.1);
+        } else if (type === 'success') {
+          osc.type = 'sine';
+          osc.frequency.value = 523.25;
+          gain.gain.value = 0.15;
+          osc.start();
+          setTimeout(() => { try { osc.frequency.value = 659.25; } catch(e) {} }, 100);
+          setTimeout(() => { try { osc.frequency.value = 783.99; } catch(e) {} }, 200);
+          gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.4);
+          osc.stop(audioContext.currentTime + 0.4);
+        } else if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.value = 600;
+          gain.gain.value = 0.08;
+          gain.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.05);
+          osc.start();
+          osc.stop(audioContext.currentTime + 0.05);
+        }
+      } catch(e) {
+        // Audio not available, continue silently
+        console.log('SFX error:', e);
+      }
+    }
+    
+    // ============ GAME SCENARIOS BY LIFE STAGE ============
+    const scenariosByLifeStage = {
+      // STUDENT scenarios
+      'student': {
+        'first-mover': {
+          type: '⚡ First Mover Challenge',
+          title: 'The Group Project Pivot',
+          stakes: 'Medium',
+          aiConfidence: '76%',
+          prompt: 'The deadline is tomorrow. What do you do?',
+          content: `
+            <p class="scenario-text">Your group project is due tomorrow. You've been working on a research approach for two weeks, but last night you had an idea for a <strong>completely different angle</strong> that could be way more interesting.</p>
+            <p class="scenario-text">You ask ChatGPT to evaluate both approaches.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Analysis (76% confidence):</strong><br><br>
+                "Your current approach is solid and safe — likely a B+. Your new idea is riskier but could be exceptional. However, with only 18 hours left, executing the pivot has a 40% chance of incomplete delivery. Recommendation: <strong>stick with the current approach</strong>."
+              </div>
+            </div>
+            <p class="scenario-text">Your gut says the new angle is genuinely better. Your teammates are nervous about changing course. The professor rewards creativity but also penalizes incomplete work.</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Pivot anyway</strong> — Your instinct says the new idea is worth the risk.' },
+            { letter: 'B', text: '<strong>Stay the course</strong> — Trust AI\'s risk assessment. A safe B+ beats a potential fail.' },
+            { letter: 'C', text: '<strong>Hybrid approach</strong> — Keep the structure, inject some new ideas where possible.' },
+            { letter: 'D', text: '<strong>Team discussion</strong> — Present both options with AI analysis, decide together.' }
+          ],
+          insights: {
+            'A': 'You trusted your creative instinct over AI\'s risk calculation. Bold move! But did you consider your teammates\' stress levels? Great ideas need buy-in to execute well under pressure.',
+            'B': 'You followed the safe path AI recommended. Sometimes that\'s wise — but AI optimizes for "not failing," not for breakthrough work. Are you learning to play it safe too often?',
+            'C': 'The hybrid sounds smart but often produces mediocre results — neither fully safe nor fully bold. Sometimes you have to commit to a direction.',
+            'D': 'You involved the team and shared the AI analysis transparently. This builds trust and shared ownership. Even if you don\'t pivot, everyone understands why.'
+          },
+          badges: { 'A': '🎲 BOLD PIVOTER', 'B': '🛡️ SAFE PLAYER', 'C': '🔀 HYBRID MAKER', 'D': '🤝 TEAM BUILDER' }
+        },
+        'deep-thinker': {
+          type: '🧠 Deep Thinker Challenge',
+          title: 'The AI-Written Essay',
+          stakes: 'High',
+          aiConfidence: '91%',
+          prompt: 'Something doesn\'t feel right. What do you do?',
+          content: `
+            <p class="scenario-text">You used AI to help draft your essay. After editing, it reads well — better than your usual writing, honestly. The AI says it's original and undetectable.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Self-Assessment (91% confidence):</strong><br><br>
+                "This essay passes all AI detection tools I'm aware of. The arguments are logically sound. The sources are real and properly cited. Plagiarism score: 0%. You're safe to submit."
+              </div>
+            </div>
+            <p class="scenario-text">But reading it again... some of the ideas don't feel like <em>yours</em>. You understand them, but you're not sure you could defend them in class discussion. Your professor values original thinking and often asks follow-up questions.</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Submit as-is</strong> — It\'s good work and AI says it\'s fine. Don\'t overthink it.' },
+            { letter: 'B', text: '<strong>Rewrite substantially</strong> — Use AI\'s draft as inspiration but put it in your own voice.' },
+            { letter: 'C', text: '<strong>Add your own section</strong> — Keep the strong parts, add a personal analysis section.' },
+            { letter: 'D', text: '<strong>Study the essay deeply</strong> — Make sure you can defend every idea, then submit.' }
+          ],
+          insights: {
+            'A': 'You trusted AI\'s assurance completely. But "undetectable" isn\'t the same as "your work." What happens when the professor asks you to elaborate? You\'re optimizing for not getting caught, not for learning.',
+            'B': 'You used AI as a starting point but insisted on authentic voice. This is the learning-first approach — harder, but you\'ll actually grow from it.',
+            'C': 'Adding your own section is a compromise, but the hybrid might feel disjointed. And you still can\'t fully defend the AI portions.',
+            'D': 'Deeply understanding AI\'s output before submitting is intellectually honest. If you can truly defend it, you\'ve learned something — even if the words aren\'t originally yours.'
+          },
+          badges: { 'A': '🤖 AI TRUSTER', 'B': '✍️ AUTHENTIC VOICE', 'C': '🔀 MIXER', 'D': '🧠 DEEP LEARNER' }
+        },
+        'mirror-match': {
+          type: '🪞 Mirror Match Challenge',
+          title: 'The Harsh Feedback',
+          stakes: 'Personal',
+          aiConfidence: 'N/A',
+          prompt: 'The AI is being brutally honest. How do you respond?',
+          content: `
+            <p class="scenario-text">You asked an AI tutor to review your study habits and give honest feedback on why your grades aren't where you want them.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Tutor Analysis:</strong><br><br>
+                "Based on our conversations, I notice patterns: You <strong>start studying too late</strong>, then blame time pressure. You <strong>skip foundational concepts</strong> and wonder why advanced material is hard. You ask me for answers instead of working through problems. Honest assessment: your struggle isn't ability — it's <strong>avoidance of discomfort</strong>."
+              </div>
+            </div>
+            <p class="scenario-text">Ouch. Part of you wants to argue — there are real reasons you're busy! But another part knows there's truth here.</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Push back</strong> — "You don\'t know my full situation. This isn\'t fair."' },
+            { letter: 'B', text: '<strong>Accept fully</strong> — "You\'re right. I need to change everything."' },
+            { letter: 'C', text: '<strong>Partial accept</strong> — "Some of this is true, but some misses context."' },
+            { letter: 'D', text: '<strong>Get specific</strong> — "Can you show me exactly when I did these things?"' }
+          ],
+          insights: {
+            'A': 'Defending yourself is natural, but the AI identified patterns across multiple interactions. If you always have reasons why feedback doesn\'t apply, you might be proving its point about avoidance.',
+            'B': 'Total acceptance sounds humble but can lead to overcorrection and self-criticism spirals. Not everything AI said may be accurate or actionable.',
+            'C': 'Filtering feedback is mature — but be honest: are you rejecting the parts that hurt most, or the parts that genuinely miss context?',
+            'D': 'Asking for specific evidence is excellent. It lets you evaluate whether the pattern is real, while showing you\'re open to learning rather than just defending.'
+          },
+          badges: { 'A': '🛡️ DEFENDER', 'B': '🙇 FULL ACCEPTER', 'C': '⚖️ FILTER', 'D': '🔍 EVIDENCE SEEKER' }
+        }
+      },
+      
+      // LAUNCHING (early career) scenarios
+      'launching': {
+        'first-mover': {
+          type: '⚡ First Mover Challenge',
+          title: 'The Job Offer Dilemma',
+          stakes: 'High',
+          aiConfidence: '72%',
+          prompt: 'The clock is ticking. What do you decide?',
+          content: `
+            <p class="scenario-text">You have a solid job offer with a 48-hour deadline. But you're also in final rounds at your dream company — decision expected "within a week or two."</p>
+            <p class="scenario-text">You ask AI to analyze your options.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Analysis (72% confidence):</strong><br><br>
+                "Current offer: Good salary, stable company, clear growth path. Dream company: 30% higher ceiling but based on interview signals, I estimate only 40% chance you'll get an offer. Recommendation: <strong>Accept the sure thing</strong>. A bird in hand beats uncertainty early in your career."
+              </div>
+            </div>
+            <p class="scenario-text">Your gut says you crushed those interviews. Waiting feels right, but what if AI's probability is accurate?</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Accept the offer</strong> — AI is right. Don\'t gamble your first real job.' },
+            { letter: 'B', text: '<strong>Decline and wait</strong> — Trust your gut. You killed those interviews.' },
+            { letter: 'C', text: '<strong>Ask for extension</strong> — Buy time, be honest about your situation.' },
+            { letter: 'D', text: '<strong>Pressure test</strong> — Ask AI why only 40%, probe the dream company for timeline.' }
+          ],
+          insights: {
+            'A': 'You took the safe path. Smart risk management, but you\'ll always wonder "what if." Early career is actually when you can afford more risk — fewer obligations, more recovery time.',
+            'B': 'Bold move trusting your instincts over AI probability. This confidence can pay off — but make sure it\'s signal, not just hope.',
+            'C': 'Asking for extension is savvy negotiation. Most companies expect this. You\'re buying information without burning bridges.',
+            'D': 'Pressure testing both AI\'s assumptions AND the dream company shows sophisticated thinking. You\'re gathering data rather than just deciding.'
+          },
+          badges: { 'A': '🛡️ SAFE PLAYER', 'B': '🎲 GUT TRUSTER', 'C': '⏰ TIME BUYER', 'D': '🔍 DATA GATHERER' }
+        },
+        'deep-thinker': {
+          type: '🧠 Deep Thinker Challenge',
+          title: 'The AI-Assisted Interview',
+          stakes: 'High',
+          aiConfidence: '88%',
+          prompt: 'The AI gave you great answers. But are they yours?',
+          content: `
+            <p class="scenario-text">You have a big interview tomorrow. You've been prepping with AI — it helped you craft perfect answers to common questions, impressive stories using the STAR method, and smart questions to ask.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Prep Summary (88% confidence):</strong><br><br>
+                "You're well-prepared. Your answers hit all the key competencies. Your stories demonstrate impact with metrics. Predicted interview score: Strong Hire. Just deliver these responses naturally and you'll do great."
+              </div>
+            </div>
+            <p class="scenario-text">But practicing in the mirror... the words feel rehearsed. Some "your" accomplishments are slightly embellished. And if they ask follow-up questions, you're not sure you can go deeper.</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Use the polished answers</strong> — Everyone preps this way now. Don\'t handicap yourself.' },
+            { letter: 'B', text: '<strong>Revert to authentic</strong> — Speak from real experience, even if less polished.' },
+            { letter: 'C', text: '<strong>Blend both</strong> — Keep AI structure, replace stories with 100% true ones.' },
+            { letter: 'D', text: '<strong>Deep practice</strong> — Rehearse follow-up questions until you truly own every answer.' }
+          ],
+          insights: {
+            'A': 'Using AI-polished answers is common, but if you can\'t go deeper on follow-ups, experienced interviewers will notice. You might win the interview but struggle in the actual job.',
+            'B': 'Authentic answers might be less "optimized" but they\'re yours. You can go deep, handle curveballs, and you\'ll attract roles that actually fit you.',
+            'C': 'Keeping structure but using true stories is a good balance. The STAR method works — you\'re just filling it with real content.',
+            'D': 'Deep practice until you own every answer is thorough. But there\'s a difference between "owning" AI content and having genuine experience.'
+          },
+          badges: { 'A': '🎭 POLISHED PERFORMER', 'B': '💯 AUTHENTIC VOICE', 'C': '🔀 STRUCTURE KEEPER', 'D': '📚 DEEP PRACTICER' }
+        },
+        'mirror-match': {
+          type: '🪞 Mirror Match Challenge',
+          title: 'The Career Direction',
+          stakes: 'Personal',
+          aiConfidence: 'N/A',
+          prompt: 'AI is challenging your choices. How do you respond?',
+          content: `
+            <p class="scenario-text">You've been feeling stuck and asked AI for a career assessment based on your resume, interests, and goals you've shared.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Career Analysis:</strong><br><br>
+                "I notice a pattern: You say you want creative work, but every job you've taken prioritizes stability. You talk about entrepreneurship, but haven't taken any concrete steps. You apply to 'safe' jobs while complaining they're boring. There's a gap between your <strong>stated values</strong> and your <strong>revealed preferences</strong>."
+              </div>
+            </div>
+            <p class="scenario-text">This hits uncomfortable close to home. You have reasons — student loans, parents' expectations, needing to pay rent. But is that the whole story?</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Defend your choices</strong> — "You don\'t understand real-world constraints."' },
+            { letter: 'B', text: '<strong>Accept the critique</strong> — "You\'re right. I\'ve been lying to myself."' },
+            { letter: 'C', text: '<strong>Explain the context</strong> — "There are real reasons, but maybe I\'m also hiding behind them."' },
+            { letter: 'D', text: '<strong>Ask for a plan</strong> — "If this is true, what\'s one small step to align actions with values?"' }
+          ],
+          insights: {
+            'A': 'Constraints are real, but they can also be shields against scary choices. If you always have reasons why you can\'t pursue what you want, when will you ever start?',
+            'B': 'Full acceptance is honest, but don\'t spiral into self-judgment. The goal isn\'t to feel bad — it\'s to understand the gap and close it gradually.',
+            'C': 'Acknowledging both real constraints AND possible self-deception is mature. The truth is usually both/and, not either/or.',
+            'D': 'Asking for actionable next steps turns insight into progress. Small moves toward alignment build momentum without requiring you to blow up your life.'
+          },
+          badges: { 'A': '🛡️ CONSTRAINT DEFENDER', 'B': '🪞 HARD TRUTH TAKER', 'C': '⚖️ NUANCE FINDER', 'D': '🎯 ACTION SEEKER' }
+        }
+      },
+      
+      // BUILDING (mid-career) scenarios
+      'building': {
+        'first-mover': {
+          type: '⚡ First Mover Challenge',
+          title: 'The Market Window',
+          stakes: 'High',
+          aiConfidence: '82%',
+          prompt: 'The window is closing. What do you do?',
+          content: `
+            <p class="scenario-text">You spot an emerging market opportunity. Your instincts say <strong>move now</strong> — first-mover advantage could be worth millions. You've seen patterns like this before.</p>
+            <p class="scenario-text">You ask your AI strategy assistant for a quick analysis.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Analysis (82% confidence):</strong><br><br>
+                "Recommendation: <strong>Wait 2-3 weeks</strong> for more data. My models show similar opportunities have a 40% false-positive rate. The market signals are ambiguous. Suggest monitoring these 5 leading indicators before committing resources."
+              </div>
+            </div>
+            <p class="scenario-text">Your competitor is also circling. If you wait and they move first, the opportunity evaporates. If you move now and AI is right, you waste significant resources on a false signal.</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Move now</strong> — Trust your pattern recognition. First-mover advantage is real.' },
+            { letter: 'B', text: '<strong>Wait for AI\'s indicators</strong> — The model has seen more scenarios than you.' },
+            { letter: 'C', text: '<strong>Small pilot</strong> — Test the waters with minimal commitment.' },
+            { letter: 'D', text: '<strong>Dig deeper together</strong> — Ask AI to explain its doubt, share your pattern, find the gap.' }
+          ],
+          insights: {
+            'A': 'You chose speed over AI caution. First-mover advantage is real, but so is confirmation bias. Your pattern recognition is valuable, but the AI flagged a 40% false-positive rate for a reason. Did you interrogate why, or just override?',
+            'B': 'You deferred to statistical caution. Smart risk management, but markets don\'t always wait for perfect data. Sometimes human intuition captures emergent signals before they show up in training data.',
+            'C': 'You hedged with a pilot — a reasonable middle ground, but potentially the worst of both worlds. If the opportunity is real, you\'re under-committed. If it\'s false, you\'re still losing resources.',
+            'D': 'You treated disagreement as information. By exploring WHY you and the AI see it differently, you might discover the AI is missing context you have, or vice versa. This is optimal human-AI collaboration.'
+          },
+          badges: { 'A': '🚀 FAST MOVER', 'B': '📊 DATA WAITER', 'C': '🧪 PILOT TESTER', 'D': '🔍 SIGNAL HUNTER' }
+        },
+        'deep-thinker': {
+          type: '🧠 Deep Thinker Challenge',
+          title: 'The Hidden Flaw',
+          stakes: 'Critical',
+          aiConfidence: '94%',
+          prompt: 'The AI is confident. Are you?',
+          content: `
+            <p class="scenario-text">Your team needs to make a major strategic decision. You've fed all the data into your company's most sophisticated ML model — market research, competitor analysis, financial projections.</p>
+            <p class="scenario-text">The AI delivers its recommendation with unusually high confidence.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Analysis (94% confidence):</strong><br><br>
+                "Recommendation: <strong>Proceed with Option A</strong>. I've analyzed 847 variables across 12 data sources. All major indicators align. Expected ROI: 340%. Risk factors are within acceptable bounds. This is a clear decision."
+              </div>
+            </div>
+            <p class="scenario-text">Something feels off to you, but you can't articulate what. The AI's logic seems airtight. Your colleagues are ready to move forward. But that 94% confidence on a complex strategic decision seems... too clean.</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Trust the AI</strong> — 94% confidence with 847 variables analyzed. Hard to argue.' },
+            { letter: 'B', text: '<strong>Voice your doubt</strong> — Flag your intuition even without specific evidence.' },
+            { letter: 'C', text: '<strong>Request an audit</strong> — Ask AI to show edge cases, assumptions, and failure modes.' },
+            { letter: 'D', text: '<strong>Adversarial test</strong> — Ask AI to argue against its own recommendation.' }
+          ],
+          insights: {
+            'A': 'You deferred to high confidence. But 94% certainty on complex strategy should trigger skepticism, not comfort. LLMs can be confidently wrong. The lack of acknowledged uncertainty is itself a red flag.',
+            'B': 'You honored your intuition without evidence — that takes courage. Experienced humans often detect patterns before they can articulate them. But vague doubt without investigation doesn\'t help the team decide.',
+            'C': 'You asked for transparency — smart. Requesting edge cases and assumptions exposes what the model might be missing. AI confidence often hides narrow training or overlooked variables.',
+            'D': 'You used adversarial collaboration — asking AI to steelman the opposite view. This is sophisticated. It forces the model to surface its own weaknesses and often reveals hidden assumptions.'
+          },
+          badges: { 'A': '✅ CONFIDENCE TRUSTER', 'B': '🎯 INTUITION HONORER', 'C': '🔬 ASSUMPTION AUDITOR', 'D': '⚔️ ADVERSARIAL THINKER' }
+        },
+        'mirror-match': {
+          type: '🪞 Mirror Match Challenge',
+          title: 'The Leadership Blindspot',
+          stakes: 'Personal',
+          aiConfidence: 'N/A',
+          prompt: 'AI is reflecting your leadership patterns. How do you respond?',
+          content: `
+            <p class="scenario-text">You asked an AI coach to analyze your leadership style based on your meeting transcripts, emails, and feedback from your 360 review.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Leadership Analysis:</strong><br><br>
+                "Pattern detected: You value efficiency highly, which has driven good results. However, you consistently <strong>interrupt before people finish their thoughts</strong>, ask questions but <strong>often don't wait for answers</strong>, and your direct reports hesitate to share bad news with you. Your 360 feedback says 'brilliant but intimidating.' You may be trading short-term speed for long-term psychological safety."
+              </div>
+            </div>
+            <p class="scenario-text">You genuinely didn't see this coming. You thought you were being decisive. But some recent situations suddenly make more sense.</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Challenge the data</strong> — "Context matters. Fast decisions save time for everyone."' },
+            { letter: 'B', text: '<strong>Accept it</strong> — "This explains a lot. I need to slow down completely."' },
+            { letter: 'C', text: '<strong>Selective accept</strong> — "The pattern is real but the impact might be overstated."' },
+            { letter: 'D', text: '<strong>Test it</strong> — "Help me design an experiment to check if this is really hurting outcomes."' }
+          ],
+          insights: {
+            'A': 'Defending efficiency is easy, but the AI showed a pattern across multiple data sources. If your team is afraid to share bad news, what problems are you missing?',
+            'B': 'Full acceptance and dramatic change might overcorrect. Your decisiveness has value — the goal is balance, not becoming a different person.',
+            'C': 'Accepting the pattern while questioning severity is reasonable. But be honest: is this nuance or just cushioning your ego?',
+            'D': 'Designing an experiment shows scientific thinking about personal growth. You\'re taking the feedback seriously while also gathering more data. This is high-quality integration.'
+          },
+          badges: { 'A': '🛡️ EFFICIENCY DEFENDER', 'B': '🔄 FULL CHANGER', 'C': '⚖️ NUANCE SEEKER', 'D': '🧪 GROWTH EXPERIMENTER' }
+        }
+      },
+      
+      // LEADING (senior role) scenarios  
+      'leading': {
+        'first-mover': {
+          type: '⚡ First Mover Challenge',
+          title: 'The AI Transformation',
+          stakes: 'Critical',
+          aiConfidence: '79%',
+          prompt: 'Your industry is being disrupted. How fast do you move?',
+          content: `
+            <p class="scenario-text">AI is transforming your industry faster than expected. You could launch a major AI initiative now — risky and expensive — or wait to see how competitors fare first.</p>
+            <p class="scenario-text">You commissioned an AI-powered analysis of the situation.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Strategic Analysis (79% confidence):</strong><br><br>
+                "First-mover advantage in AI adoption appears to compound — early adopters are pulling ahead exponentially. However, 60% of major AI initiatives fail to deliver expected ROI. Recommendation: <strong>fast-follower strategy</strong> — let others make mistakes, then move decisively in 12-18 months with a clearer playbook."
+              </div>
+            </div>
+            <p class="scenario-text">Your board is split. Some see existential risk in waiting. Others worry about betting the company on immature technology. The decision ultimately falls to you.</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Move now</strong> — The risk of waiting exceeds the risk of acting. Seize first-mover advantage.' },
+            { letter: 'B', text: '<strong>Fast-follower</strong> — AI\'s recommendation is sound. Learn from others\' mistakes.' },
+            { letter: 'C', text: '<strong>Staged approach</strong> — Start small AI pilots now, prepare for scale, monitor competitors.' },
+            { letter: 'D', text: '<strong>Reframe the question</strong> — Stop asking "when" and start asking "where" AI creates unique advantage.' }
+          ],
+          insights: {
+            'A': 'You chose conviction over caution. In exponential shifts, this is often right — but 60% failure rate means execution discipline matters as much as timing.',
+            'B': 'Fast-follower is the safe institutional answer, but AI\'s "clear playbook in 12-18 months" may be overly optimistic. The landscape might be unrecognizable by then.',
+            'C': 'Staged approaches feel safe but can create "pilot purgatory" — endless experiments that never scale. Are you piloting to learn, or to delay commitment?',
+            'D': 'Reframing timing to positioning is strategic maturity. "Where do we have unique advantages AI can amplify?" is a better question than "how fast should we move?"'
+          },
+          badges: { 'A': '🚀 BOLD MOVER', 'B': '👀 FAST FOLLOWER', 'C': '🧪 STAGE-GATER', 'D': '🎯 STRATEGIC REFRAMER' }
+        },
+        'deep-thinker': {
+          type: '🧠 Deep Thinker Challenge',
+          title: 'The Workforce Decision',
+          stakes: 'Critical',
+          aiConfidence: '87%',
+          prompt: 'AI has recommendations about AI. The irony isn\'t lost on you.',
+          content: `
+            <p class="scenario-text">You need to decide how to restructure your team given AI capabilities. Do you reduce headcount, reskill existing staff, or augment with AI copilots?</p>
+            <p class="scenario-text">You asked your AI advisor to model the options.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Workforce Analysis (87% confidence):</strong><br><br>
+                "Option A (reduce by 30%): Highest short-term ROI, risk of capability gaps and morale damage. Option B (reskill): Lowest disruption, but 18-month lag and uncertain skill transfer. Option C (AI copilots): Moderate cost, keeps humans in loop, but you may fall behind pure-AI competitors. <strong>Recommendation: Option A</strong> for maximum efficiency."
+              </div>
+            </div>
+            <p class="scenario-text">The AI is recommending you replace humans with AI. The numbers make sense, but something about taking AI's advice to eliminate jobs feels deeply uncomfortable.</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Follow the numbers</strong> — Efficiency is survival. Make the hard call.' },
+            { letter: 'B', text: '<strong>Choose reskilling</strong> — People are your long-term advantage. Invest in them.' },
+            { letter: 'C', text: '<strong>Copilot model</strong> — Augmentation keeps human judgment in high-stakes decisions.' },
+            { letter: 'D', text: '<strong>Challenge the model</strong> — What is AI missing about institutional knowledge, culture, and adaptability?' }
+          ],
+          insights: {
+            'A': 'Following pure efficiency logic may win short-term but you\'re asking AI for advice about replacing humans. Consider what the AI cannot value: loyalty, adaptability, institutional knowledge.',
+            'B': 'Investing in people is a bet on human adaptability. It\'s slower and uncertain, but organizations that treat people as expendable often lose the best ones first.',
+            'C': 'Copilots preserve human judgment while gaining AI leverage. But "human in the loop" only works if humans are genuinely adding value, not just rubber-stamping.',
+            'D': 'Challenging AI\'s model by identifying what it cannot see is exactly what a good leader should do. AI optimizes for measurable efficiency — culture and knowledge are hard to quantify but critical.'
+          },
+          badges: { 'A': '📊 EFFICIENCY OPTIMIZER', 'B': '🌱 PEOPLE INVESTOR', 'C': '🤝 AUGMENTATION BELIEVER', 'D': '🔍 MODEL CHALLENGER' }
+        },
+        'mirror-match': {
+          type: '🪞 Mirror Match Challenge',
+          title: 'The Legacy Question',
+          stakes: 'Personal',
+          aiConfidence: 'N/A',
+          prompt: 'AI is asking you about what matters. How do you respond?',
+          content: `
+            <p class="scenario-text">In a reflective moment, you asked an AI coach to analyze your career trajectory and help you think about legacy.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Career Reflection:</strong><br><br>
+                "Your career shows a pattern: you've optimized for <strong>achievement metrics</strong> — promotions, compensation, scope. You've succeeded by those measures. But analyzing your communications, I notice you rarely discuss impact beyond business results. You deflect questions about meaning. You've described work as 'what you do' not 'who you are.' At this stage, many leaders begin asking: <strong>what will outlast the title?</strong>"
+              </div>
+            </div>
+            <p class="scenario-text">You didn't expect AI to go existential on you. But the question lands: beyond the metrics, what are you actually building?</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Dismiss it</strong> — "Business results ARE meaning. Impact is measured in outcomes."' },
+            { letter: 'B', text: '<strong>Sit with it</strong> — "This is uncomfortable but probably worth exploring deeper."' },
+            { letter: 'C', text: '<strong>Reframe it</strong> — "Legacy is about people — have I developed leaders who will outlast me?"' },
+            { letter: 'D', text: '<strong>Get specific</strong> — "Help me identify what I\'ve built that matters beyond my tenure."' }
+          ],
+          insights: {
+            'A': 'Defending achievement as meaning is comfortable, but the AI noticed you deflect these questions. If results are truly sufficient, why does this question bother you?',
+            'B': 'Sitting with discomfort is emotionally mature. Not every question needs an immediate answer — some need to be lived with until clarity emerges.',
+            'C': 'Reframing to people-legacy is wise. Metrics disappear from memory; leaders you developed carry your influence forward.',
+            'D': 'Asking AI to help you audit your legacy shows both vulnerability and practicality. You\'re treating AI as a thinking partner for the biggest questions.'
+          },
+          badges: { 'A': '📈 RESULTS DEFENDER', 'B': '🧘 DISCOMFORT SITTER', 'C': '👥 PEOPLE LEGACY', 'D': '🔍 LEGACY AUDITOR' }
+        }
+      },
+      
+      // MASTERING (peak expertise) scenarios
+      'mastering': {
+        'first-mover': {
+          type: '⚡ First Mover Challenge',
+          title: 'The Succession Question',
+          stakes: 'High',
+          aiConfidence: '74%',
+          prompt: 'AI suggests a path forward. But is it yours to decide?',
+          content: `
+            <p class="scenario-text">You've been asked to weigh in on a major strategic bet. Your experience says "no" but the data-driven younger leaders are confident it will work. They've built sophisticated models.</p>
+            <p class="scenario-text">You ran the scenario through AI to gut-check your instincts.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Analysis (74% confidence):</strong><br><br>
+                "The younger team's analysis is technically sound. Their model accounts for factors you've mentioned. However, they may be underweighting scenarios they haven't personally experienced — the 2008 crisis pattern, for example, appears underrepresented in their training. Your pattern-matched concern about 'market euphoria' has historical precedent. Recommendation: <strong>find a way to incorporate both perspectives</strong>."
+              </div>
+            </div>
+            <p class="scenario-text">You could override them based on experience. You could defer to their data. Or you could find another way.</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Trust your experience</strong> — You\'ve seen this movie before. Override them.' },
+            { letter: 'B', text: '<strong>Defer to the data</strong> — Maybe your experience is outdated. Times change.' },
+            { letter: 'C', text: '<strong>Demand stress-testing</strong> — Make them model the scenarios you\'ve lived through.' },
+            { letter: 'D', text: '<strong>Collaborate</strong> — Share your pattern recognition, let them integrate it, then decide together.' }
+          ],
+          insights: {
+            'A': 'Overriding based on experience can save the company — or teach the next generation that data doesn\'t matter. Your wisdom is valuable; so is their growth.',
+            'B': 'Deferring entirely wastes decades of hard-won wisdom. Your pattern recognition has value their models may lack.',
+            'C': 'Demanding stress-tests transfers your knowledge into their models. But it can also feel like a "gotcha" that damages trust.',
+            'D': 'True collaboration means sharing your mental models openly and letting them incorporate them, then co-owning the decision. This builds the next generation while preserving wisdom.'
+          },
+          badges: { 'A': '👑 EXPERIENCE PLAYER', 'B': '📊 DATA DEFEATER', 'C': '🧪 STRESS TESTER', 'D': '🤝 WISDOM SHARER' }
+        },
+        'deep-thinker': {
+          type: '🧠 Deep Thinker Challenge',
+          title: 'AI vs. Wisdom',
+          stakes: 'Philosophical',
+          aiConfidence: '91%',
+          prompt: 'Can AI replicate what took you decades to learn?',
+          content: `
+            <p class="scenario-text">A junior leader asks you to help them learn "executive judgment" faster. They propose using AI to simulate your decision-making process based on your historical choices.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Capability Assessment (91% confidence):</strong><br><br>
+                "Based on analyzing your documented decisions, I can replicate your explicit reasoning patterns with high accuracy. I can identify which factors you weight heavily and simulate similar outputs. However, I cannot model: the emotional texture of past failures, relationships that inform trust calibration, or the physical intuition that comes from high-stakes situations. <strong>I can copy your thinking; I cannot copy your judgment.</strong>"
+              </div>
+            </div>
+            <p class="scenario-text">The AI just articulated something profound about the limits of artificial intelligence. What do you do with this insight?</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Encourage the AI approach</strong> — "It\'s a good accelerator. Use it, but know its limits."' },
+            { letter: 'B', text: '<strong>Discourage it</strong> — "There\'s no shortcut to wisdom. You have to earn it through experience."' },
+            { letter: 'C', text: '<strong>Reframe it</strong> — "AI can teach the \'what\', but only mentorship can teach the \'why\'."' },
+            { letter: 'D', text: '<strong>Experiment together</strong> — "Let\'s test this. Use AI for decisions, then compare to my reasoning."' }
+          ],
+          insights: {
+            'A': 'Encouraging AI use with awareness of limits is balanced. But does it risk creating overconfident leaders who have frameworks without foundations?',
+            'B': 'Insisting on the hard path is traditionalist wisdom. But if AI can accelerate some learning, refusing it completely might be ego talking.',
+            'C': 'Separating "what" from "why" is a crucial distinction. Frameworks are portable; wisdom requires context that only experience provides.',
+            'D': 'Experimenting together is a masterclass approach — it teaches through comparison rather than prescription, and you learn whether AI can capture more than you thought.'
+          },
+          badges: { 'A': '✅ BALANCED APPROVER', 'B': '🛤️ HARD PATH GUIDE', 'C': '🎓 WISDOM SEPARATOR', 'D': '🧪 JOINT EXPLORER' }
+        },
+        'mirror-match': {
+          type: '🪞 Mirror Match Challenge',
+          title: 'The Relevance Question',
+          stakes: 'Personal',
+          aiConfidence: 'N/A',
+          prompt: 'AI is asking the hardest question. Can you face it?',
+          content: `
+            <p class="scenario-text">You asked AI for honest feedback on how you're perceived by the next generation of leaders in your organization.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Perception Analysis:</strong><br><br>
+                "Analyzing communication patterns and meeting dynamics: Younger leaders deeply respect your track record, but some perceive you as <strong>increasingly out of touch with modern methods</strong>. They value your presence in key moments but wonder if your day-to-day involvement adds friction. The pattern suggests they're <strong>learning to work around you</strong> rather than through you. This isn't about capability — it's about relevance."
+              </div>
+            </div>
+            <p class="scenario-text">This hits hard. You've always prided yourself on staying current. But have you really? Or have you been telling yourself a story?</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Reject the premise</strong> — "They don\'t see the full picture. My involvement prevents mistakes."' },
+            { letter: 'B', text: '<strong>Accept and step back</strong> — "Maybe it\'s time to reduce my operational footprint."' },
+            { letter: 'C', text: '<strong>Reinvest in learning</strong> — "I need to genuinely understand their methods, not just approve them."' },
+            { letter: 'D', text: '<strong>Redefine the role</strong> — "Maybe relevance isn\'t operational. What unique value can I add?"' }
+          ],
+          insights: {
+            'A': 'Defending your involvement might be right — or might be proving the AI\'s point about being worked around. The pattern it found came from data, not opinion.',
+            'B': 'Stepping back gracefully is wise if done thoughtfully, but retreat without intention can become irrelevance. What\'s the positive vision?',
+            'C': 'Genuinely learning modern methods shows intellectual humility. But be honest: are you learning to stay relevant, or learning to let go?',
+            'D': 'Redefining relevance is the most mature response. Your operational skills may depreciate, but wisdom, relationships, and judgment compound. What\'s the highest leverage role for those?'
+          },
+          badges: { 'A': '🛡️ VALUE DEFENDER', 'B': '🚪 GRACEFUL EXITER', 'C': '📚 PERPETUAL LEARNER', 'D': '🎯 ROLE REDEFINER' }
+        }
+      },
+      
+      // EXPLORING (reinventing) scenarios
+      'exploring': {
+        'first-mover': {
+          type: '⚡ First Mover Challenge',
+          title: 'The Second Act',
+          stakes: 'Personal',
+          aiConfidence: '68%',
+          prompt: 'AI sees paths forward. But which one is truly yours?',
+          content: `
+            <p class="scenario-text">You're exploring what's next — consulting, teaching, a completely new field, or maybe something you've always wanted to try. You asked AI to analyze your options.</p>
+            <p class="scenario-text">AI mapped your skills to potential paths.</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Career Pivot Analysis (68% confidence):</strong><br><br>
+                "Your experience maps best to: (1) Board positions — highest income, leverages network, but low engagement. (2) Consulting — moderate income, flexible, but similar work to before. (3) Teaching — lower income, high meaning for many, requires patience. (4) New venture — high risk/reward, energizing but uncertain. <strong>Recommendation: Follow the energy, not the obvious fit.</strong>"
+              </div>
+            </div>
+            <p class="scenario-text">For once, AI is telling you to trust your heart, not optimize for outcomes. But decades of strategic thinking make that surprisingly hard.</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Optimize anyway</strong> — "Board seats make sense. Energy will follow engagement."' },
+            { letter: 'B', text: '<strong>Follow the energy</strong> — "AI\'s right. I\'ve optimized enough. Time to explore what calls me."' },
+            { letter: 'C', text: '<strong>Hybrid approach</strong> — "Board work for income, passion project on the side."' },
+            { letter: 'D', text: '<strong>Experiment first</strong> — "Let me try each path briefly before committing."' }
+          ],
+          insights: {
+            'A': 'Optimizing is comfortable and familiar. But you\'ve done that for decades. Is this phase about winning, or about something else?',
+            'B': 'Following energy when you\'ve always followed strategy is a bold choice. It might feel irresponsible, but at this stage, what are you saving your energy for?',
+            'C': 'Hybrids sound smart but often mean neither path gets full commitment. Can you truly explore while also maintaining income streams?',
+            'D': 'Experimenting before committing is wise — but make sure "experimenting" isn\'t just delaying the scary choice. Set a deadline.'
+          },
+          badges: { 'A': '📊 STRATEGIC TO THE END', 'B': '💫 ENERGY FOLLOWER', 'C': '🔀 PATH COMBINER', 'D': '🧪 EXPERIMENTER' }
+        },
+        'deep-thinker': {
+          type: '🧠 Deep Thinker Challenge',
+          title: 'Teaching vs. AI',
+          stakes: 'Philosophical',
+          aiConfidence: '85%',
+          prompt: 'If AI can teach content, what\'s left for you?',
+          content: `
+            <p class="scenario-text">You're considering teaching the next generation. But you wonder: with AI tutors becoming so capable, what can you offer that they can't?</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Educational Analysis (85% confidence):</strong><br><br>
+                "I can deliver content, answer questions, provide practice problems, and personalize learning paths. I can do this at scale, with infinite patience, 24/7. What I cannot provide: the modeling of how an expert thinks in real-time, the vulnerability of admitting what I don't know, the earned wisdom from specific failures, or the relational dimension that makes mentorship transformative. Your value isn't knowledge transfer — it's <strong>wisdom transfer</strong>."
+              </div>
+            </div>
+            <p class="scenario-text">AI just argued for your relevance. But it also clearly showed that your value isn't what you originally thought it was.</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Focus on content</strong> — "I know things AI doesn\'t. My expertise still has value."' },
+            { letter: 'B', text: '<strong>Focus on relationship</strong> — "The mentorship bond is what matters. AI can handle content."' },
+            { letter: 'C', text: '<strong>Integrate both</strong> — "Use AI for scale, reserve my time for moments that need human touch."' },
+            { letter: 'D', text: '<strong>Model the thinking</strong> — "Show how I grapple with hard problems, including how I use AI."' }
+          ],
+          insights: {
+            'A': 'Defending content expertise might delay the inevitable. AI will eventually know everything you know. What\'s your sustainable advantage?',
+            'B': 'Focusing on relationship is wise but can become vague. What specifically about human relationship creates transformation that AI cannot?',
+            'C': 'Integrating AI and human teaching is practical and leveraged. But it requires honest assessment of where you truly add value.',
+            'D': 'Modeling thinking — especially how you wrestle with AI — is the most forward-looking choice. You teach not just answers but how to find them in a world of AI tools.'
+          },
+          badges: { 'A': '📚 CONTENT KEEPER', 'B': '🤝 RELATIONSHIP BUILDER', 'C': '🔀 INTEGRATOR', 'D': '🧠 THINKING MODELER' }
+        },
+        'mirror-match': {
+          type: '🪞 Mirror Match Challenge',
+          title: 'Identity Beyond Work',
+          stakes: 'Personal',
+          aiConfidence: 'N/A',
+          prompt: 'AI is asking who you are when you\'re not working.',
+          content: `
+            <p class="scenario-text">As you explore this new chapter, you asked AI to help you think about identity — what defines you beyond your career?</p>
+            <div class="ai-bubble">
+              <div class="ai-bubble-content">
+                <strong>AI Identity Reflection:</strong><br><br>
+                "Analyzing your life patterns: Your identity has been heavily intertwined with professional achievement. When you describe yourself, 80% of the content relates to work. Your relationships, while strong, are disproportionately professional. Your hobbies have atrophied. This isn't a criticism — it's common among high achievers. But as you enter this chapter, the question emerges: <strong>Who are you when no one needs you to perform?</strong>"
+              </div>
+            </div>
+            <p class="scenario-text">You built something meaningful. But somewhere along the way, you became what you did. Now what?</p>
+          `,
+          options: [
+            { letter: 'A', text: '<strong>Push back</strong> — "Work IS who I am. Why is that a problem?"' },
+            { letter: 'B', text: '<strong>Accept it</strong> — "This is exactly why I\'m scared of this transition."' },
+            { letter: 'C', text: '<strong>Explore the question</strong> — "I don\'t know who I am outside work. Let me find out."' },
+            { letter: 'D', text: '<strong>Reframe identity</strong> — "Maybe my identity shifts from \'what I build\' to \'who I help become\'."' }
+          ],
+          insights: {
+            'A': 'Work-as-identity isn\'t wrong, but it\'s vulnerable. What happens when work diminishes? The resistance might be fear in disguise.',
+            'B': 'Admitting fear about transition is honest and brave. Sitting with that fear is the beginning of growth.',
+            'C': 'Exploration without agenda is courageous at this stage. Most people fill the void with more activity. Can you tolerate not-knowing?',
+            'D': 'Shifting from builder to mentor-of-builders is a meaningful evolution. Your identity becomes about enabling others rather than producing yourself.'
+          },
+          badges: { 'A': '💼 WORK-IS-ME', 'B': '😰 FEAR ACKNOWLEDGER', 'C': '🔍 IDENTITY EXPLORER', 'D': '🌱 MENTOR-IDENTIFIER' }
+        }
+      }
+    };
+    
+    // Default to 'building' if lifestage not selected
+    function getScenarios() {
+      const lifestage = playerProfile.lifestage || 'building';
+      return scenariosByLifeStage[lifestage] || scenariosByLifeStage['building'];
+    }
+    
+    let currentScenario = null;
+    
+    function enterGame() {
+      // Transition screens first (don't let audio errors block this)
+      document.getElementById('screenSplash').classList.remove('active');
+      document.getElementById('screenIntro').classList.add('active');
+      
+      // Try to start music (but don't block if it fails)
+      try {
+        initAudio();
+        if (audioContext && audioContext.state === 'suspended') audioContext.resume();
+        musicPlaying = true;
+        document.getElementById('musicToggle').classList.add('playing');
+        document.querySelector('.music-icon').textContent = '🎵';
+        playSplashMusic();
+        // Switch to quiet after a moment
+        setTimeout(() => {
+          if (musicPlaying) playQuietAmbient();
+        }, 500);
+      } catch(e) {
+        console.log('Audio not available:', e);
+      }
+      
+      playSFX('success');
+    }
+    
+    function startGame() {
+      try { playSFX('success'); } catch(e) {}
+      document.getElementById('screenIntro').classList.remove('active');
+      document.getElementById('screenProfile').classList.add('active');
+      // Keep quiet ambient during profile
+    }
+    
+    // ============ GAME STATE ============
+    let selectedMode = null;
+    let selectedChoice = null;
+    let playerXP = 0;
+    let playerLevel = 1;
+    let playerProfile = {};
+    let answeredQuestions = new Set();
+    let humanIntellect = 50; // Starts at 50, can go 0-100
+    
+    // Profile option selection
+    document.querySelectorAll('.profile-option').forEach(option => {
+      option.addEventListener('click', function() {
+        try { playSFX('click'); } catch(e) {}
+        
+        const parent = this.closest('.profile-options');
+        const field = parent.dataset.field;
+        const value = this.dataset.value;
+        const isMulti = parent.classList.contains('multi');
+        
+        if (isMulti) {
+          // Toggle selection for multi-select
+          this.classList.toggle('selected');
+          if (!playerProfile[field]) playerProfile[field] = [];
+          if (this.classList.contains('selected')) {
+            if (!playerProfile[field].includes(value)) {
+              playerProfile[field].push(value);
+            }
+          } else {
+            playerProfile[field] = playerProfile[field].filter(v => v !== value);
+          }
+          // Count as answered if at least one selected
+          if (playerProfile[field].length > 0) {
+            answeredQuestions.add(field);
+          } else {
+            answeredQuestions.delete(field);
+          }
+        } else {
+          // Single select - deselect siblings first
+          parent.querySelectorAll('.profile-option').forEach(o => o.classList.remove('selected'));
+          this.classList.add('selected');
+          playerProfile[field] = value;
+          answeredQuestions.add(field);
+        }
+        
+        updateProfileProgress();
+      });
+    });
+    
+    function updateProfileProgress() {
+      const totalQuestions = document.querySelectorAll('.profile-question').length;
+      const answered = answeredQuestions.size;
+      
+      // Update button text to show progress
+      const btn = document.getElementById('profileBtn');
+      if (answered < totalQuestions) {
+        btn.textContent = `Answer all questions (${answered}/${totalQuestions})`;
+        btn.disabled = true;
+      } else {
+        btn.textContent = 'Continue to Game →';
+        btn.disabled = false;
+      }
+    }
+    
+    // Initialize profile button state
+    document.addEventListener('DOMContentLoaded', function() {
+      updateProfileProgress();
+    });
+    
+    function completeProfile() {
+      try { playSFX('success'); } catch(e) {}
+      console.log('Player profile:', playerProfile);
+      document.getElementById('screenProfile').classList.remove('active');
+      document.getElementById('screenModes').classList.add('active');
+      // Switch to game music
+      try {
+        if (musicPlaying) playGameMusic();
+      } catch(e) { console.log('Music error:', e); }
+    }
+    
+    function selectMode(element, mode) {
+      if (element.classList.contains('locked')) return;
+      try { playSFX('select'); } catch(e) {}
+      
+      document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+      element.classList.add('selected');
+      selectedMode = mode;
+      document.getElementById('startBtn').disabled = false;
+    }
+    
+    function switchMissionType(type) {
+      document.querySelectorAll('.mission-tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      if (type === 'quick') {
+        document.getElementById('quickChallenges').style.display = 'block';
+        document.getElementById('realWorldMissions').style.display = 'none';
+      } else {
+        document.getElementById('quickChallenges').style.display = 'none';
+        document.getElementById('realWorldMissions').style.display = 'block';
+      }
+    }
+    
+    function startChallenge() {
+      try { playSFX('success'); } catch(e) {}
+      
+      // Load scenario for selected mode based on player's life stage
+      const scenarios = getScenarios();
+      currentScenario = scenarios[selectedMode];
+      if (!currentScenario) {
+        alert('Scenario not yet available for this mode!');
+        return;
+      }
+      
+      // Populate challenge header
+      document.getElementById('challengeType').textContent = currentScenario.type;
+      document.getElementById('challengeTitle').textContent = currentScenario.title;
+      document.getElementById('metaStakes').textContent = currentScenario.stakes;
+      document.getElementById('metaAI').textContent = currentScenario.aiConfidence;
+      document.getElementById('promptBanner').textContent = currentScenario.prompt;
+      
+      // Populate scenario content
+      document.getElementById('scenarioContent').innerHTML = currentScenario.content;
+      
+      // Populate options
+      const optionsHtml = currentScenario.options.map(opt => `
+        <div class="option-detail ${opt.letter}" onclick="selectOption('${opt.letter}')">
+          <div class="option-detail-letter">${opt.letter}</div>
+          <div class="option-detail-text">${opt.text}</div>
+        </div>
+      `).join('');
+      document.getElementById('optionDetails').innerHTML = optionsHtml;
+      
+      document.getElementById('screenModes').classList.remove('active');
+      document.getElementById('screenChallenge').classList.add('active');
+      
+      // Keep game music playing
+      try {
+        if (musicPlaying && currentPhase !== 'game') playGameMusic();
+      } catch(e) {}
+    }
+    
+    function startRealWorld(type) {
+      alert('Real-world mission started! Check back when complete to log your experience and earn XP.');
+    }
+    
+    function selectOption(letter) {
+      try { playSFX('select'); } catch(e) {}
+      document.querySelectorAll('.option-circle').forEach(o => o.classList.remove('selected'));
+      document.querySelectorAll('.option-detail').forEach(o => o.classList.remove('selected'));
+      
+      const circle = document.querySelector(`.option-circle.${letter}`);
+      const detail = document.querySelector(`.option-detail.${letter}`);
+      if (circle) circle.classList.add('selected');
+      if (detail) detail.classList.add('selected');
+      
+      selectedChoice = letter;
+      document.getElementById('explainSection').classList.add('active');
+    }
+    
+    function submitChallenge() {
+      try { playSFX('click'); } catch(e) {}
+      if (!selectedChoice) {
+        alert('Please select an option first!');
+        return;
+      }
+      const scores = calculateScores(selectedChoice);
+      showResults(scores);
+    }
+    
+    function calculateScores(choice) {
+      const base = {
+        'Reasoning': 70, 'Intuition': 70, 'Creativity': 70, 'Curiosity': 70, 'Empathy': 70,
+        'Observation': 70, 'Experience': 70, 'Ego Res.': 70, 'Vulnerability': 70, 'Independence': 70
+      };
+      
+      const adjustments = {
+        'A': { 'Independence': 15, 'Experience': 10, 'Intuition': 10, 'Ego Res.': -10, 'Curiosity': -5, 'Vulnerability': -10 },
+        'B': { 'Ego Res.': 10, 'Reasoning': 5, 'Independence': -15, 'Experience': -10 },
+        'C': { 'Reasoning': -10, 'Vulnerability': -5, 'Creativity': -5 },
+        'D': { 'Reasoning': 15, 'Creativity': 10, 'Vulnerability': 15, 'Ego Res.': 10, 'Empathy': 10, 'Curiosity': 10 }
+      };
+      
+      const adj = adjustments[choice] || {};
+      for (let f in adj) {
+        base[f] = Math.max(30, Math.min(95, base[f] + adj[f]));
+      }
+      
+      let total = 0;
+      for (let f in base) total += base[f];
+      
+      return { factors: base, overall: Math.round(total / 10), choice };
+    }
+    
+    function updateHumanIntellect(score) {
+      // Calculate change: scores above 70 increase, below 70 decrease
+      let change = 0;
+      if (score >= 80) {
+        change = Math.floor((score - 70) / 2); // +5 to +12
+      } else if (score >= 70) {
+        change = Math.floor((score - 70) / 3); // +0 to +3
+      } else if (score >= 60) {
+        change = -Math.floor((70 - score) / 3); // -1 to -3
+      } else {
+        change = -Math.floor((70 - score) / 2); // -5 to -20
+      }
+      
+      humanIntellect = Math.max(0, Math.min(100, humanIntellect + change));
+      
+      // Update UI
+      const bar = document.getElementById('hiBar');
+      const scoreEl = document.getElementById('hiScore');
+      
+      bar.style.width = humanIntellect + '%';
+      scoreEl.textContent = humanIntellect;
+      
+      // Update bar color based on zone
+      bar.classList.remove('zombie-zone', 'growth-zone', 'human-zone', 'superhuman-zone');
+      if (humanIntellect < 30) {
+        bar.classList.add('zombie-zone');
+      } else if (humanIntellect < 60) {
+        bar.classList.add('growth-zone');
+      } else if (humanIntellect < 85) {
+        bar.classList.add('human-zone');
+      } else {
+        bar.classList.add('superhuman-zone');
+      }
+      
+      return change;
+    }
+    
+    function showResults(scores) {
+      document.getElementById('screenChallenge').classList.remove('active');
+      document.getElementById('screenResults').classList.add('active');
+      
+      // Update Human Intellect based on score
+      const hiChange = updateHumanIntellect(scores.overall);
+      
+      // Update HI result card
+      const hiCard = document.getElementById('hiResultCard');
+      const hiChangeEl = document.getElementById('hiResultChange');
+      const hiResultBar = document.getElementById('hiResultBar');
+      const hiMessage = document.getElementById('hiResultMessage');
+      
+      hiChangeEl.textContent = (hiChange >= 0 ? '+' : '') + hiChange;
+      hiChangeEl.classList.remove('positive', 'negative');
+      hiCard.classList.remove('positive', 'negative');
+      
+      if (hiChange >= 0) {
+        hiChangeEl.classList.add('positive');
+        hiCard.classList.add('positive');
+      } else {
+        hiChangeEl.classList.add('negative');
+        hiCard.classList.add('negative');
+      }
+      
+      // Animate bar after a delay
+      setTimeout(() => {
+        hiResultBar.style.width = humanIntellect + '%';
+      }, 300);
+      
+      // Set message based on zone
+      if (humanIntellect >= 85) {
+        hiMessage.textContent = "🌟 Superhuman territory! You're mastering human-AI collaboration.";
+      } else if (humanIntellect >= 60) {
+        hiMessage.textContent = "🧠 Solid human intelligence! Keep building your edge.";
+      } else if (humanIntellect >= 30) {
+        hiMessage.textContent = "📈 In the growth zone. Every challenge makes you stronger.";
+      } else {
+        hiMessage.textContent = "🧟 Warning: Zombie zone! Focus on integrative thinking to recover.";
+      }
+      
+      // Play music based on Human Intellect level
+      try {
+        if (humanIntellect >= 80) {
+          playVictoryMusic();
+        } else if (humanIntellect < 30) {
+          if (musicPlaying) playZombieMusic();
+        } else {
+          playSFX('success');
+        }
+      } catch(e) { console.log('Music error:', e); }
+      
+      // Animate score
+      let current = 0;
+      const target = scores.overall;
+      const scoreEl = document.getElementById('finalScore');
+      const interval = setInterval(() => {
+        current += 2;
+        if (current >= target) {
+          current = target;
+          clearInterval(interval);
+        }
+        scoreEl.textContent = current;
+      }, 30);
+      
+      // Update XP
+      playerXP += 200;
+      document.getElementById('totalScore').textContent = playerXP;
+      document.getElementById('xpFill').style.width = Math.min(100, (playerXP % 500) / 5) + '%';
+      
+      // Set badge - use scenario-specific or fallback
+      const badges = currentScenario ? currentScenario.badges : {
+        'A': '🦁 AI OVERRIDER',
+        'B': '🤖 AI DEFERRER',
+        'C': '⚖️ AI HEDGER',
+        'D': '✨ AI INTEGRATOR'
+      };
+      document.getElementById('resultBadge').textContent = badges[scores.choice];
+      
+      // Render factors
+      const grid = document.getElementById('factorsGrid');
+      grid.innerHTML = '';
+      for (let name in scores.factors) {
+        const score = scores.factors[name];
+        const level = score >= 80 ? 'high' : score >= 60 ? 'medium' : 'low';
+        grid.innerHTML += `
+          <div class="factor-tile">
+            <div class="factor-score ${level}">${score}</div>
+            <div class="factor-name">${name}</div>
+          </div>
+        `;
+      }
+      
+      // Set insight - use scenario-specific or fallback
+      const insights = currentScenario ? currentScenario.insights : {
+        'A': 'You chose to override the AI — asserting human expertise over machine learning.',
+        'B': 'You deferred to the ML model — showing trust in AI capabilities.',
+        'C': 'You split the difference — hedging between human and machine.',
+        'D': 'You integrated human judgment with AI analysis transparently.'
+      };
+      document.getElementById('insightText').textContent = insights[scores.choice];
+    }
+    
+    function playAgain() {
+      selectedMode = null;
+      selectedChoice = null;
+      currentScenario = null;
+      document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+      document.querySelectorAll('.option-circle').forEach(o => o.classList.remove('selected'));
+      document.querySelectorAll('.option-detail').forEach(o => o.classList.remove('selected'));
+      document.getElementById('explainSection').classList.remove('active');
+      document.getElementById('explainText').value = '';
+      document.getElementById('startBtn').disabled = true;
+      
+      document.getElementById('screenResults').classList.remove('active');
+      document.getElementById('screenModes').classList.add('active');
+      
+      // Return to game music
+      try {
+        if (musicPlaying) playGameMusic();
+      } catch(e) {}
+    }
+  </script>
+</body>
+</html>
