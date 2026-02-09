@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MIRROR - An AI Game for Humans</title>
+  <title>Mind, Heart & Soul - Win in the Age of AI</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -505,26 +505,56 @@
       font-style: italic;
     }
     
-    .factors-preview {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+    .pillars-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
       margin-bottom: 16px;
     }
     
-    .factor-chip {
-      padding: 8px 16px;
-      background: var(--bg-elevated);
+    .pillar-preview-item {
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      font-size: 13px;
-      color: var(--text-secondary);
-      transition: all 0.2s ease;
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+      transition: all 0.3s ease;
     }
     
-    .factor-chip:hover {
-      border-color: var(--cyan);
-      color: var(--cyan);
+    .pillar-preview-item:nth-child(1) { border-top: 3px solid var(--cyan); }
+    .pillar-preview-item:nth-child(2) { border-top: 3px solid var(--pink); }
+    .pillar-preview-item:nth-child(3) { border-top: 3px solid var(--amber); }
+    
+    .pillar-preview-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .pillar-preview-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+    
+    .pillar-preview-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    
+    .pillar-preview-item:nth-child(1) .pillar-preview-name { color: var(--cyan); }
+    .pillar-preview-item:nth-child(2) .pillar-preview-name { color: var(--pink); }
+    .pillar-preview-item:nth-child(3) .pillar-preview-name { color: var(--amber); }
+    
+    .pillar-preview-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    
+    @media (max-width: 640px) {
+      .pillars-preview { grid-template-columns: 1fr; }
     }
     
     .win-conditions {
@@ -711,7 +741,7 @@
     
     .splash-logo {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 120px;
+      font-size: 64px;
       font-weight: 700;
       background: linear-gradient(135deg, var(--cyan), var(--pink), var(--purple));
       background-size: 200% 200%;
@@ -719,7 +749,8 @@
       -webkit-text-fill-color: transparent;
       animation: gradientShift 3s ease-in-out infinite;
       text-shadow: 0 0 80px rgba(34, 211, 238, 0.5);
-      letter-spacing: -4px;
+      letter-spacing: -2px;
+      line-height: 1.1;
     }
     
     @keyframes gradientShift {
@@ -801,7 +832,7 @@
     }
     
     @media (max-width: 768px) {
-      .splash-logo { font-size: 72px; }
+      .splash-logo { font-size: 42px; }
       .splash-tagline { font-size: 18px; }
     }
     
@@ -1393,6 +1424,95 @@
     }
     
     /* FACTORS WHEEL */
+    /* THREE PILLARS */
+    .pillars-card {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.08), rgba(236, 72, 153, 0.05), rgba(251, 191, 36, 0.05));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin: 24px 0;
+    }
+    
+    .pillars-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      text-align: center;
+      margin-bottom: 24px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    
+    .pillar-item {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+    
+    .pillar-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    }
+    
+    .pillar-item:nth-child(1) { border-top: 3px solid var(--cyan); }
+    .pillar-item:nth-child(2) { border-top: 3px solid var(--pink); }
+    .pillar-item:nth-child(3) { border-top: 3px solid var(--amber); }
+    
+    .pillar-icon {
+      font-size: 36px;
+      margin-bottom: 8px;
+    }
+    
+    .pillar-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 2px;
+    }
+    
+    .pillar-item:nth-child(1) .pillar-name { color: var(--cyan); }
+    .pillar-item:nth-child(2) .pillar-name { color: var(--pink); }
+    .pillar-item:nth-child(3) .pillar-name { color: var(--amber); }
+    
+    .pillar-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+    
+    .pillar-score {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 42px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    
+    .pillar-score.high { color: var(--green); }
+    .pillar-score.medium { color: var(--amber); }
+    .pillar-score.low { color: var(--red); }
+    
+    .pillar-factors {
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    
+    @media (max-width: 640px) {
+      .pillars-grid { grid-template-columns: 1fr; }
+      .pillar-item { padding: 20px 16px; }
+      .pillar-score { font-size: 36px; }
+    }
+    
     .factors-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -1608,7 +1728,7 @@
 <body>
   <!-- TOP BAR -->
   <div class="top-bar">
-    <div class="logo">MIRROR</div>
+    <div class="logo">MHS</div>
     <div class="player-stats">
       <div class="human-intellect-tracker">
         <div class="hi-label">Human Intellect Goal</div>
@@ -1654,8 +1774,8 @@
           <div class="splash-orb orb3"></div>
         </div>
         <div class="splash-content">
-          <div class="splash-logo">MIRROR</div>
-          <div class="splash-tagline">An AI Game for Humans</div>
+          <div class="splash-logo">Mind, Heart & Soul</div>
+          <div class="splash-tagline">All you need to win in the age of AI</div>
           <div class="splash-pulse"></div>
           <button class="splash-enter" onclick="enterGame()">
             <span class="enter-text">ENTER</span>
@@ -1670,14 +1790,14 @@
     <div class="screen" id="screenIntro">
       <div class="intro-container">
         <div class="intro-hero">
-          <div class="intro-logo">MIRROR</div>
-          <div class="intro-tagline">An AI Game for Humans</div>
+          <div class="intro-logo">Mind, Heart & Soul</div>
+          <div class="intro-tagline">All you need to win in the age of AI</div>
           <p class="intro-subtitle">Discover how you collaborate with artificial intelligence — and what makes you irreplaceably human.</p>
         </div>
         
         <div class="intro-section">
           <div class="intro-section-title">🎯 The Goal</div>
-          <p>In a world of AI copilots, your <strong>human edge</strong> is your superpower. MIRROR measures your <strong>Human Intellect Score</strong> — a measure of how effectively you collaborate with AI while maintaining your uniquely human capabilities.</p>
+          <p>In a world of AI copilots, your <strong>human edge</strong> is your superpower. This game measures your <strong>Human Intellect</strong> across three pillars — Mind, Heart, and Soul — the capabilities that make you irreplaceable when working with AI.</p>
           <div class="hi-goal-preview">
             <div class="hi-goal-bar">
               <span class="hi-zone z1">🧟 Zombie</span>
@@ -1766,20 +1886,25 @@
         </div>
         
         <div class="intro-section">
-          <div class="intro-section-title">🏆 The 10 Human Factors</div>
-          <div class="factors-preview">
-            <div class="factor-chip">Reasoning</div>
-            <div class="factor-chip">Intuition</div>
-            <div class="factor-chip">Creativity</div>
-            <div class="factor-chip">Curiosity</div>
-            <div class="factor-chip">Empathy</div>
-            <div class="factor-chip">Observation</div>
-            <div class="factor-chip">Experience</div>
-            <div class="factor-chip">Ego Resilience</div>
-            <div class="factor-chip">Vulnerability</div>
-            <div class="factor-chip">Independence</div>
+          <div class="intro-section-title">🏆 The Three Pillars</div>
+          <div class="pillars-preview">
+            <div class="pillar-preview-item">
+              <div class="pillar-preview-icon">🧠</div>
+              <div class="pillar-preview-name">MIND</div>
+              <div class="pillar-preview-desc">Reasoning • Intuition • Curiosity • Observation</div>
+            </div>
+            <div class="pillar-preview-item">
+              <div class="pillar-preview-icon">❤️</div>
+              <div class="pillar-preview-name">HEART</div>
+              <div class="pillar-preview-desc">Empathy • Creativity • Vulnerability</div>
+            </div>
+            <div class="pillar-preview-item">
+              <div class="pillar-preview-icon">🔥</div>
+              <div class="pillar-preview-name">SOUL</div>
+              <div class="pillar-preview-desc">Experience • Ego Resilience • Independence</div>
+            </div>
           </div>
-          <p class="intro-note">These are the human capabilities that matter most when working with AI. MIRROR helps you understand your strengths and growth areas.</p>
+          <p class="intro-note">These 10 Human Factors™ across three pillars are what make you irreplaceable when working with AI.</p>
         </div>
         
         <div class="intro-section">
@@ -1891,11 +2016,12 @@
           </div>
         </div>
         
-        <!-- QUESTION 3: Work Context -->
-        <div class="profile-question">
+        <!-- QUESTION 3: Dynamic based on Life Stage -->
+        <div class="profile-question" id="q3-container">
           <div class="question-number">03</div>
-          <div class="question-text">What best describes your work? (Pick all that apply)</div>
-          <div class="profile-options multi" data-field="role">
+          <div class="question-text" id="q3-text">What best describes your work? (Pick all that apply)</div>
+          <div class="profile-options multi" data-field="role" id="q3-options">
+            <!-- Default options - will be replaced dynamically -->
             <div class="profile-option small" data-value="builder">
               <div class="option-icon">🔨</div>
               <div class="option-label">Builder</div>
@@ -2312,9 +2438,37 @@
         <div class="hi-result-message" id="hiResultMessage">Keep going! You're building your human edge.</div>
       </div>
       
+      <!-- 3 PILLARS: MIND, HEART, SOUL -->
+      <div class="pillars-card">
+        <div class="pillars-title">Your Three Pillars</div>
+        <div class="pillars-grid" id="pillarsGrid">
+          <div class="pillar-item" id="pillarMind">
+            <div class="pillar-icon">🧠</div>
+            <div class="pillar-name">MIND</div>
+            <div class="pillar-subtitle">The Edge</div>
+            <div class="pillar-score" id="mindScore">0</div>
+            <div class="pillar-factors">Reasoning • Intuition • Curiosity • Observation</div>
+          </div>
+          <div class="pillar-item" id="pillarHeart">
+            <div class="pillar-icon">❤️</div>
+            <div class="pillar-name">HEART</div>
+            <div class="pillar-subtitle">The Bridge</div>
+            <div class="pillar-score" id="heartScore">0</div>
+            <div class="pillar-factors">Empathy • Creativity • Vulnerability</div>
+          </div>
+          <div class="pillar-item" id="pillarSoul">
+            <div class="pillar-icon">🔥</div>
+            <div class="pillar-name">SOUL</div>
+            <div class="pillar-subtitle">The Anchor</div>
+            <div class="pillar-score" id="soulScore">0</div>
+            <div class="pillar-factors">Experience • Ego Resilience • Independence</div>
+          </div>
+        </div>
+      </div>
+      
       <!-- 10 FACTORS -->
       <div class="factors-card">
-        <div class="factors-title">Your 10 Human-AI Collaboration Factors</div>
+        <div class="factors-title">Your 10 Human Factors™</div>
         <div class="factors-grid" id="factorsGrid">
           <!-- Populated by JS -->
         </div>
@@ -3457,6 +3611,105 @@
     let answeredQuestions = new Set();
     let humanIntellect = 50; // Starts at 50, can go 0-100
     
+    // Dynamic Question 3 options based on life stage
+    const q3Options = {
+      'student': {
+        question: 'What career path interests you? (Pick all that apply)',
+        options: [
+          { value: 'tech', icon: '💻', label: 'Tech & Engineering' },
+          { value: 'business', icon: '📈', label: 'Business & Finance' },
+          { value: 'creative', icon: '🎨', label: 'Creative & Design' },
+          { value: 'healthcare', icon: '⚕️', label: 'Healthcare' },
+          { value: 'science', icon: '🔬', label: 'Sciences & Research' },
+          { value: 'social', icon: '🌍', label: 'Public Service' },
+          { value: 'education', icon: '📚', label: 'Education' },
+          { value: 'unsure', icon: '🤔', label: 'Still Exploring' }
+        ]
+      },
+      'exploring': {
+        question: 'What\'s your next chapter? (Pick all that apply)',
+        options: [
+          { value: 'consulting', icon: '💼', label: 'Consulting' },
+          { value: 'teaching', icon: '🎓', label: 'Teaching / Mentoring' },
+          { value: 'entrepreneur', icon: '🚀', label: 'Entrepreneurship' },
+          { value: 'creative', icon: '🎨', label: 'Creative Pursuits' },
+          { value: 'boards', icon: '🏛️', label: 'Board Roles' },
+          { value: 'nonprofit', icon: '❤️', label: 'Giving Back' },
+          { value: 'newfield', icon: '🌱', label: 'New Field Entirely' },
+          { value: 'unsure', icon: '🤔', label: 'Still Deciding' }
+        ]
+      },
+      'default': {
+        question: 'What best describes your work? (Pick all that apply)',
+        options: [
+          { value: 'builder', icon: '🔨', label: 'Builder' },
+          { value: 'leader', icon: '🎯', label: 'Leader' },
+          { value: 'strategist', icon: '♟️', label: 'Strategist' },
+          { value: 'creator', icon: '🎨', label: 'Creator' },
+          { value: 'analyst', icon: '📊', label: 'Analyst' },
+          { value: 'connector', icon: '🤝', label: 'Connector' },
+          { value: 'operator', icon: '⚙️', label: 'Operator' },
+          { value: 'advisor', icon: '💡', label: 'Advisor' }
+        ]
+      }
+    };
+    
+    function updateQ3ForLifeStage(lifestage) {
+      const config = q3Options[lifestage] || q3Options['default'];
+      
+      // Update question text
+      document.getElementById('q3-text').textContent = config.question;
+      
+      // Clear previous role selection
+      if (playerProfile.role) {
+        playerProfile.role = [];
+        answeredQuestions.delete('role');
+      }
+      
+      // Build new options HTML
+      const optionsHtml = config.options.map(opt => `
+        <div class="profile-option small" data-value="${opt.value}">
+          <div class="option-icon">${opt.icon}</div>
+          <div class="option-label">${opt.label}</div>
+        </div>
+      `).join('');
+      
+      const optionsContainer = document.getElementById('q3-options');
+      optionsContainer.innerHTML = optionsHtml;
+      
+      // Re-bind click handlers for new options
+      optionsContainer.querySelectorAll('.profile-option').forEach(option => {
+        option.addEventListener('click', function() {
+          try { playSFX('click'); } catch(e) {}
+          
+          const parent = this.closest('.profile-options');
+          const field = parent.dataset.field;
+          const value = this.dataset.value;
+          
+          // Toggle selection for multi-select
+          this.classList.toggle('selected');
+          if (!playerProfile[field]) playerProfile[field] = [];
+          if (this.classList.contains('selected')) {
+            if (!playerProfile[field].includes(value)) {
+              playerProfile[field].push(value);
+            }
+          } else {
+            playerProfile[field] = playerProfile[field].filter(v => v !== value);
+          }
+          // Count as answered if at least one selected
+          if (playerProfile[field].length > 0) {
+            answeredQuestions.add(field);
+          } else {
+            answeredQuestions.delete(field);
+          }
+          
+          updateProfileProgress();
+        });
+      });
+      
+      updateProfileProgress();
+    }
+    
     // Profile option selection
     document.querySelectorAll('.profile-option').forEach(option => {
       option.addEventListener('click', function() {
@@ -3490,6 +3743,11 @@
           this.classList.add('selected');
           playerProfile[field] = value;
           answeredQuestions.add(field);
+          
+          // If lifestage changed, update Q3 dynamically
+          if (field === 'lifestage') {
+            updateQ3ForLifeStage(value);
+          }
         }
         
         updateProfileProgress();
@@ -3756,6 +4014,25 @@
         'D': '✨ AI INTEGRATOR'
       };
       document.getElementById('resultBadge').textContent = badges[scores.choice];
+      
+      // Calculate 3 Pillar Scores
+      const f = scores.factors;
+      const mindScore = Math.round((f['Reasoning'] + f['Intuition'] + f['Curiosity'] + f['Observation']) / 4);
+      const heartScore = Math.round((f['Empathy'] + f['Creativity'] + f['Vulnerability']) / 3);
+      const soulScore = Math.round((f['Experience'] + f['Ego Resilience'] + f['Independence']) / 3);
+      
+      // Display pillar scores with color coding
+      const mindEl = document.getElementById('mindScore');
+      const heartEl = document.getElementById('heartScore');
+      const soulEl = document.getElementById('soulScore');
+      
+      mindEl.textContent = mindScore;
+      heartEl.textContent = heartScore;
+      soulEl.textContent = soulScore;
+      
+      mindEl.className = 'pillar-score ' + (mindScore >= 80 ? 'high' : mindScore >= 60 ? 'medium' : 'low');
+      heartEl.className = 'pillar-score ' + (heartScore >= 80 ? 'high' : heartScore >= 60 ? 'medium' : 'low');
+      soulEl.className = 'pillar-score ' + (soulScore >= 80 ? 'high' : soulScore >= 60 ? 'medium' : 'low');
       
       // Render factors
       const grid = document.getElementById('factorsGrid');
