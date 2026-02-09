@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MIRROR - Founding Circle Access</title>
+  <title>Mind, Heart & Soul - Founding Circle Access</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -23,13 +23,14 @@
       max-width: 500px;
     }
     .logo {
-      font-size: 56px;
+      font-size: 42px;
       font-weight: 800;
-      letter-spacing: -2px;
+      letter-spacing: -1px;
       background: linear-gradient(135deg, #22d3ee, #ec4899);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 10px;
+      line-height: 1.2;
     }
     .subtitle {
       color: #64748b;
@@ -99,8 +100,8 @@
 </head>
 <body>
   <div class="gate">
-    <div class="logo">MIRROR</div>
-    <div class="subtitle">Founding Circle Access</div>
+    <div class="logo">Mind, Heart & Soul</div>
+    <div class="subtitle">All you need to win in the age of AI</div>
     <div class="confidential">⚠️ CONFIDENTIAL — EIRYAM INC.</div>
     <div class="input-group">
       <input type="password" id="accessCode" placeholder="Enter access code" onkeypress="if(event.key==='Enter')checkAccess()">
@@ -112,7 +113,6 @@
   <script>
     function checkAccess() {
       const code = document.getElementById('accessCode').value.toLowerCase().trim();
-      // Simple hash check - not cryptographically secure but deters casual access
       const validCodes = ['founding2025', 'mirror2025', 'eiryam'];
       if (validCodes.includes(code)) {
         window.location.href = 'game.html';
